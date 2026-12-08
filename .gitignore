@@ -1,0 +1,30 @@
+# Safety net for the whole repo. Each project also has its own .gitignore.
+
+# Dependencies and build output
+node_modules/
+target/
+dist/
+
+# A stray npm install in the repo root
+/package.json
+/package-lock.json
+
+# Eclipse and other IDE files
+.metadata/
+.project
+.classpath
+.settings/
+.factorypath
+.idea/
+*.iml
+/.vscode/
+
+# Secrets and logs
+.env
+.env.*
+!.env.example
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db

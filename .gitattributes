@@ -1,0 +1,22 @@
+# Line endings for a team working on both Windows and Mac.
+# Git stores text files with LF in the repo and converts them to each person's OS on checkout, so nobody's editor ends up rewriting every line of a file.
+* text=auto
+
+# Scripts that need the same line endings on every OS
+*.sh  text eol=lf
+mvnw  text eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Binary files: never convert them
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.ico   binary
+*.webp  binary
+*.pdf   binary
+*.jar   binary
+*.zip   binary
+*.woff  binary
+*.woff2 binary
