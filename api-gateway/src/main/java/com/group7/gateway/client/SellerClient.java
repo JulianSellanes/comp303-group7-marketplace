@@ -8,7 +8,7 @@ import com.group7.gateway.model.Seller;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-// Calls marketplace-servuce's /api/sellers endpoints
+// Calls marketplace-service's /api/sellers endpoints
 @Component
 public class SellerClient {
 	private final WebClient webClient;
