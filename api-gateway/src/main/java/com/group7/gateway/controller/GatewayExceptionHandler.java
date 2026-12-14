@@ -14,6 +14,7 @@ import org.springframework.web.reactive.function.client.WebClientResponseExcepti
 import org.springframework.web.server.ResponseStatusException;
 
 // Turns every error into JSON shaped like marketplace-service's: { "status":..., "message":... }
+@RestControllerAdvice
 public class GatewayExceptionHandler {
 	private static final Logger log = LoggerFactory.getLogger(GatewayExceptionHandler.class);
 	private static final String UNAVAILABLE = "marketplace-service is not available. Try again in a minute.";
