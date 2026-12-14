@@ -41,23 +41,40 @@ Versions used: Spring Boot 4.1.3, Spring Cloud 2025.1.5, React 19, Vite 7.
    npm install
    ```
 
-## MongoDB connection
+## Environment variables
 
-marketplace-service uses one shared MongoDB Atlas database called `marketplace`. Its `application.properties` only contains `spring.mongodb.uri=${MONGODB_URI}`, so the password never goes into git.
+The MongoDB connection string and the passwords never go into git. Each service reads them from environment variables, which you set in its Eclipse run configuration. For example, marketplace-service's `application.properties` only has `spring.mongodb.uri=${MONGODB_URI}` for the shared MongoDB Atlas database, `marketplace`.
 
-1. Ask Julian in the group chat for the connection string. Also send them your public IP address so they can add it under **Network Access** in Atlas. Without that, the connection times out.
-2. Run marketplace-service once with **Run As → Spring Boot App**, so Eclipse creates its run configuration.
-3. Go to **Run → Run Configurations…** and select the marketplace-service entry. On the **Environment** tab, click **Add…** and enter Name `MONGODB_URI` and Value the connection string. Then click **Apply**.
-4. If you run `MarketplaceServiceApplicationTests`, add the same variable to its JUnit run configuration. Otherwise the test can't start.
+| Run configuration | Variables |
+| --- | --- |
+| marketplace-service | `MONGODB_URI`, `ADMIN_PASSWORD`, `USER_PASSWORD` and `GATEWAY_PASSWORD` |
+| api-gateway | `GATEWAY_PASSWORD`, with the same value as marketplace-service's |
+| `MarketplaceServiceApplicationTests` (JUnit) | `MONGODB_URI` |
 
-Never paste the real connection string into `application.properties` or any other file in this repo.
+1. Ask Julian in the group chat for the values. Also send them your public IP address so they can add it under **Network Access** in Atlas. Without that, the connection times out.
+2. Run marketplace-service and api-gateway once each with **Run As → Spring Boot App**, so Eclipse creates their run configurations. They stop at startup with "Could not resolve placeholder" and the name of the missing variable, until you add it.
+3. Go to **Run → Run Configurations…** and select the marketplace-service entry. On the **Environment** tab, click **Add…** once for each variable and enter its Name and Value. Then click **Apply**.
+4. Do the same for api-gateway.
+5. If you run `MarketplaceServiceApplicationTests`, add `MONGODB_URI` to its JUnit run configuration. The test uses dummy passwords, so it doesn't need the other three.
+
+Never paste the real connection string or a real password into `application.properties` or any other file in this repo.
+
+### Accounts
+
+marketplace-service has three accounts. Their passwords are the three password variables above.
+
+| Account | Roles | What it can do |
+| --- | --- | --- |
+| `admin` | USER and ADMIN | Every page and every action, plus the REST API, which Postman uses |
+| `user` | USER | The pages, without the admin-only actions such as adding sellers and products |
+| `gateway` | GATEWAY | Only the REST API under `/api`, with HTTP Basic. api-gateway signs in with it. |
 
 ## Running everything
 
-Start them in this order:
+Start them in this order, once their run configurations have the environment variables above:
 
 1. **eureka-server**, then open http://localhost:8761 to see the Eureka dashboard.
-2. **marketplace-service**. Its Thymeleaf pages are served at http://localhost:8081.
+2. **marketplace-service**. Its Thymeleaf pages are served at http://localhost:8081, where you sign in with one of the accounts above.
 3. **api-gateway**. Within about 30 seconds, MARKETPLACE-SERVICE and API-GATEWAY appear on the dashboard under "Instances currently registered with Eureka".
 4. **react-client**: in a terminal inside `react-client`, run `npm run dev` and open http://localhost:5173.
 

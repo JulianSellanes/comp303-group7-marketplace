@@ -1,10 +1,192 @@
 {
 	"info": {
 		"name": "marketplace-service",
-		"description": "REST API of marketplace-service (Microservice 1) at {{ms1}}, which is http://localhost:8081. Run the whole collection in order: it creates its own sellers, product, customer and orders, checks every rule and status code with them, and deletes them again in the Cleanup folder, so the shared sample data stays as it was. Each request has tests for its status code and its answer. Steps for first-time Postman users are in postman/README.md.",
+		"description": "REST API of marketplace-service (Microservice 1) at {{ms1}}, which is http://localhost:8081. Run the whole collection in order: it creates its own sellers, product, customer and orders, checks every rule and status code with them, and deletes them again in the Cleanup folder, so the shared sample data stays as it was. Every request signs in as admin with HTTP Basic, so first type the three passwords into the collection variables. Each request has tests for its status code and its answer. Steps for first-time Postman users are in postman/README.md.",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 	},
 	"item": [
+		{
+			"name": "Security",
+			"description": "Checks who may call the REST API: every /api request needs HTTP Basic with role ADMIN or GATEWAY. This folder runs first, so a wrong password in the collection variables shows up straight away.",
+			"item": [
+				{
+					"name": "No credentials (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"Asks for HTTP Basic\", function () {",
+									"    pm.response.to.have.header(\"WWW-Authenticate\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Sends no username or password. Expect 401, with a WWW-Authenticate header asking for HTTP Basic."
+					},
+					"response": []
+				},
+				{
+					"name": "Wrong password (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "wrong-password",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Signs in as admin with a wrong password. Expect 401."
+					},
+					"response": []
+				},
+				{
+					"name": "Sign in as user (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "user",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{userPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Signs in as user, which only has role USER. Expect 403, because the REST API needs ADMIN or GATEWAY. The user account is for the Thymeleaf pages. A 401 here means userPassword is wrong."
+					},
+					"response": []
+				},
+				{
+					"name": "Sign in as gateway (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Returns the sellers\", function () {",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(3);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "gateway",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{gatewayPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Signs in as gateway, the account api-gateway uses. Expect 200 and the sellers. A 401 here means gatewayPassword is wrong."
+					},
+					"response": []
+				},
+				{
+					"name": "Sign in as admin (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Returns the sellers\", function () {",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(3);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Signs in as admin through the collection's Basic Auth, like every other request in this collection. Expect 200 and the sellers. A 401 here means adminPassword is wrong."
+					},
+					"response": []
+				}
+			]
+		},
 		{
 			"name": "Sellers",
 			"description": "Reads the sample sellers, creates two sellers for this run (one ACTIVE, one INACTIVE) and tries each error. Deleting them happens in the Cleanup folder, because the run still needs them.",
@@ -2655,10 +2837,37 @@
 			]
 		}
 	],
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "admin",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{adminPassword}}",
+				"type": "string"
+			}
+		]
+	},
 	"variable": [
 		{
 			"key": "ms1",
 			"value": "http://localhost:8081"
+		},
+		{
+			"key": "adminPassword",
+			"value": ""
+		},
+		{
+			"key": "userPassword",
+			"value": ""
+		},
+		{
+			"key": "gatewayPassword",
+			"value": ""
 		},
 		{
 			"key": "sellerId",
