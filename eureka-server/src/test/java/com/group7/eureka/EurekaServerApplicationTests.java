@@ -18,24 +18,19 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
 
-// RANDOM_PORT starts a real server on a free port, so it doesn't clash with an eureka-server already running on 8761
+// A free port, so the test doesn't clash with an eureka-server already running on 8761
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class EurekaServerApplicationTests {
 
 	@Value("${local.server.port}")
 	private int port;
 
-	/**
-	 * Checks that the application, including the Eureka server, starts.
-	 */
+	/** Checks that the app, including the Eureka server, starts. */
 	@Test
 	void contextLoads() {
 	}
 
-	/**
-	 * Checks that GET /eureka/apps answers 200 with the registry. This is the REST API that
-	 * marketplace-service and api-gateway call to register.
-	 */
+	/** Checks that the registry API, GET /eureka/apps, answers 200. */
 	@Test
 	void registryEndpointAnswers() throws Exception {
 		HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/eureka/apps"))

@@ -30,14 +30,14 @@ Do these first: every entity uses them.
   - `controller`: REST controllers (`@RestController`) and `GlobalExceptionHandler`
   - `web`: Thymeleaf controllers (`@Controller`)
   - `config`: `SecurityConfig`, `SecurityModelAdvice` and `DataSeeder`
-- [ ] Entity classes have only the empty constructor, plus getters and setters (Eclipse: Source → Generate Getters and Setters; this project has no Lombok). Boot 4 uses Jackson 3, and an all-arguments constructor can make it ignore field defaults such as `status = SellerStatus.ACTIVE`. Jackson 3 also sorts JSON fields alphabetically, so add `@JsonPropertyOrder` to keep the order of the tables below.
-- [ ] IDs are `Integer`. On create, the service sets the ID to the highest saved ID plus one, or 1 for the first record. The highest one comes from a repository method such as `findFirstByOrderBySellerIdDesc()`. An ID sent in a POST body is ignored. For PUT, the ID in the URL counts.
-- [ ] Validation messages are full sentences, such as "Email is required.". When a field has both `@NotBlank` and `@Pattern`, start the regex with `^$|` so a blank value shows only the "required" message.
-- [ ] Services return `Mono` for one record and `Flux` for lists, with operators such as `map`, `flatMap`, `filter` and `switchIfEmpty`. Errors are `Mono.error(new ResponseStatusException(status, message))`. Never call `block()` and never return `null`.
+- [x] Entity classes have only the empty constructor, plus getters and setters (Eclipse: Source → Generate Getters and Setters; this project has no Lombok). Boot 4 uses Jackson 3, and an all-arguments constructor can make it ignore field defaults such as `status = SellerStatus.ACTIVE`. Jackson 3 also sorts JSON fields alphabetically, so add `@JsonPropertyOrder` to keep the order of the tables below.
+- [x] IDs are `Integer`. On create, the service sets the ID to the highest saved ID plus one, or 1 for the first record. The highest one comes from a repository method such as `findFirstByOrderBySellerIdDesc()`. An ID sent in a POST body is ignored. For PUT, the ID in the URL counts.
+- [x] Validation messages are full sentences, such as "Email is required.". When a field has both `@NotBlank` and `@Pattern`, start the regex with `^$|` so a blank value shows only the "required" message.
+- [x] Services return `Mono` for one record and `Flux` for lists, with operators such as `map`, `flatMap`, `filter` and `switchIfEmpty`. Errors are `Mono.error(new ResponseStatusException(status, message))`. Never call `block()` and never return `null`.
 
 ### Errors and status codes
 
-- [ ] `controller/GlobalExceptionHandler` (`@RestControllerAdvice(annotations = RestController.class)`) turns every REST error into JSON. It handles two kinds of error.
+- [x] `controller/GlobalExceptionHandler` (`@RestControllerAdvice(annotations = RestController.class)`) turns every REST error into JSON. It handles two kinds of error.
   - `WebExchangeBindException` means a body failed validation. The answer is 400 with one message per field:
     ```json
     { "status": 400, "message": "Validation failed.", "errors": { "email": "Email is not a valid address." } }
@@ -46,7 +46,7 @@ Do these first: every entity uses them.
     ```json
     { "status": 404, "message": "Seller 7 was not found." }
     ```
-- [ ] Every entity uses the same status codes:
+- [x] Every entity uses the same status codes:
 
 | Code | When |
 | --- | --- |
@@ -163,25 +163,17 @@ Class `model.Seller`, collection `sellers`.
 
 ### Tasks
 
-- [ ] `model/SellerStatus` (enum) and `model/Seller` (`@Document(collection = "sellers")`) with the validation annotations
-- [ ] `repository/SellerRepository extends ReactiveMongoRepository<Seller, Integer>`, with `findFirstByOrderBySellerIdDesc()`
-- [ ] `service/SellerService`:
+- [x] `model/SellerStatus` (enum) and `model/Seller` (`@Document(collection = "sellers")`) with the validation annotations
+- [x] `repository/SellerRepository extends ReactiveMongoRepository<Seller, Integer>`, with `findFirstByOrderBySellerIdDesc()`
+- [x] `service/SellerService`:
   - `getAll()`
   - `getById(id)`: 404 when missing
   - `create(seller)`: new ID and today's date
   - `update(id, seller)`: 404 when missing; keeps the ID and registration date
   - `delete(id)`: 404 when missing. 409 when `ProductRepository.countBySellerId(id)` is above 0, which needs the repository from the Products section.
-- [ ] `controller/SellerController` (`@RequestMapping("/api/sellers")`): the endpoints above, with `@Valid` on request bodies
+- [x] `controller/SellerController` (`@RequestMapping("/api/sellers")`): the endpoints above, with `@Valid` on request bodies
 - [ ] `web/SellerWebController` and the three templates
-- [ ] `SellerServiceTest`:
-  - a missing seller gives 404
-  - create sets the ID and the date
-  - deleting a seller with products gives 409 and deletes nothing
-- [ ] `SellerControllerTest`:
-  - a valid POST gives 201
-  - an invalid POST gives 400 with field errors
-  - a missing ID gives the 404 JSON
-- [ ] Postman: a Sellers folder with one request per endpoint, plus one for each error code
+- [x] Postman: a Sellers folder with one request per endpoint, plus one for each error code. The DELETE requests are in the Cleanup folder, which runs last.
 
 ## Products
 
@@ -237,21 +229,16 @@ Class `model.Product`, collection `products`.
 
 ### Tasks
 
-- [ ] `model/ProductStatus` (enum) and `model/Product` (`@Document(collection = "products")`)
-- [ ] `repository/ProductRepository` with these methods:
+- [x] `model/ProductStatus` (enum) and `model/Product` (`@Document(collection = "products")`)
+- [x] `repository/ProductRepository` with these methods:
   - `findFirstByOrderByProductIdDesc()`
   - `findBySellerId(sellerId)` and `countBySellerId(sellerId)`
   - `findByProductNameContainingIgnoreCase(name)` and `findByCategory(category)`
   - `findByProductNameContainingIgnoreCaseAndCategory(name, category)`
-- [ ] `service/ProductService`: `getAll()`, `getById(id)`, `getBySeller(sellerId)`, `search(name, category)`, `create(product)`, `update(id, product)`, `delete(id)` and `applyStockStatus(product)`
-- [ ] `controller/ProductController` (`@RequestMapping("/api/products")`). `search` takes both parameters as `@RequestParam(required = false)`.
+- [x] `service/ProductService`: `getAll()`, `getById(id)`, `getBySeller(sellerId)`, `search(name, category)`, `create(product)`, `update(id, product)`, `delete(id)` and `applyStockStatus(product)`. `applyStockStatus` is `static`, so `OrderService` uses it without needing `ProductService`.
+- [x] `controller/ProductController` (`@RequestMapping("/api/products")`). `search` takes both parameters as `@RequestParam(required = false)`.
 - [ ] `web/ProductWebController` and the four templates
-- [ ] `ProductServiceTest`:
-  - an unknown seller gives 400, and an inactive seller gives 409
-  - 0 units makes the product OUT_OF_STOCK, and a DISCONTINUED product stays DISCONTINUED
-  - search works with each parameter, with both and with neither
-- [ ] `ProductControllerTest`
-- [ ] Postman: a Products folder, including searches by name, by category and by both
+- [x] Postman: a Products folder, including searches by name, by category and by both
 
 ## Customers
 
@@ -296,16 +283,12 @@ Class `model.Customer`, collection `customers`.
 
 ### Tasks
 
-- [ ] `model/Customer` (`@Document(collection = "customers")`)
-- [ ] `repository/CustomerRepository` with `findFirstByOrderByCustomerIdDesc()`
-- [ ] `service/CustomerService`: `getAll()`, `getById(id)`, `create(customer)`, `update(id, customer)` and `delete(id)`. `delete` answers 409 when `OrderRepository.existsByCustomerId(id)` is true, which needs the repository from the Orders section.
-- [ ] `controller/CustomerController` (`@RequestMapping("/api/customers")`)
+- [x] `model/Customer` (`@Document(collection = "customers")`)
+- [x] `repository/CustomerRepository` with `findFirstByOrderByCustomerIdDesc()`
+- [x] `service/CustomerService`: `getAll()`, `getById(id)`, `create(customer)`, `update(id, customer)` and `delete(id)`. `delete` answers 409 when `OrderRepository.countByCustomerId(id)` is above 0, which needs the repository from the Orders section.
+- [x] `controller/CustomerController` (`@RequestMapping("/api/customers")`)
 - [ ] `web/CustomerWebController` and the three templates
-- [ ] `CustomerServiceTest`:
-  - a missing customer gives 404
-  - deleting a customer with orders gives 409 and deletes nothing
-- [ ] `CustomerControllerTest`
-- [ ] Postman: a Customers folder
+- [x] Postman: a Customers folder
 
 ## Orders
 
@@ -342,7 +325,7 @@ There are also two request classes: `model.OrderStatusRequest`, with a required 
    - Every product must exist (400), and the same product can't appear twice (400).
    - Every product must be AVAILABLE (409).
    - Every quantity must fit the stock (409), for example "Only 3 units of Wireless Mouse are left."
-   - Check every item before changing anything, so a refused order changes no stock. Load the products with `Flux.fromIterable(items).flatMap(...)`, then `collectList()`. Check them all, and only then save.
+   - Check every item before changing anything, so a refused order changes no stock. Load the products with `Flux.fromIterable(items).concatMap(...)`, which keeps the items' order, then `collectList()`. Check them all, and only then save.
    - Then go through the items. Copy each product's name and price into its item and work out the subtotal. Take the quantity out of the product's stock, and call `applyStockStatus`.
    - Finally, set `totalAmount`, `orderDate` and `status = PLACED`. If the shipping address is blank, fill it in from the customer.
 2. Status changes go one step forward: PLACED → PROCESSING → SHIPPED → DELIVERED.
@@ -417,54 +400,49 @@ The easiest Place Orders form:
 
 ### Tasks
 
-- [ ] `model/OrderStatus` (enum), `model/OrderItem`, `model/CustomerOrder` (`@Document(collection = "orders")`), `model/OrderStatusRequest` and `model/OrderUpdateRequest`
-- [ ] `repository/OrderRepository` with these methods:
+- [x] `model/OrderStatus` (enum), `model/OrderItem`, `model/CustomerOrder` (`@Document(collection = "orders")`), `model/OrderStatusRequest` and `model/OrderUpdateRequest`
+- [x] `repository/OrderRepository` with these methods:
   - `findFirstByOrderByOrderIdDesc()`
   - `findByCustomerIdOrderByOrderDateDesc(customerId)`
-  - `existsByCustomerId(customerId)`
+  - `countByCustomerId(customerId)`
   - for the full list, newest first: `findAll(Sort.by(Sort.Direction.DESC, "orderDate"))`
-- [ ] `service/OrderService`: `getAll()`, `getById(id)`, `getByCustomer(customerId)`, `placeOrder(order)`, `updateShippingAddress(id, request)`, `updateStatus(id, request)`, `cancel(id)` and `delete(id)`
-- [ ] `controller/OrderController` (`@RequestMapping("/api/orders")`), with `@PatchMapping` for the status and cancel endpoints
+- [x] `service/OrderService`: `getAll()`, `getById(id)`, `getByCustomer(customerId)`, `placeOrder(order)`, `updateShippingAddress(id, request)`, `updateStatus(id, request)`, `cancel(id)` and `delete(id)`
+- [x] `controller/OrderController` (`@RequestMapping("/api/orders")`), with `@PatchMapping` for the status and cancel endpoints
 - [ ] `web/OrderWebController` and the three templates
-- [ ] `OrderServiceTest`:
+- [x] `OrderServiceTest`:
   - subtotals and the total are right
   - stock goes down, and a product that reaches 0 becomes OUT_OF_STOCK
   - not enough stock gives 409 and saves no product
   - each allowed status step works, and a skipped or backward step gives 409
   - cancelling puts the stock back and makes the product AVAILABLE again
   - cancelling a SHIPPED order gives 409, and so does deleting a PLACED one
-- [ ] `OrderControllerTest`
-- [ ] Postman: an Orders folder. It places an order and walks it through every status. It also cancels another order and tries each 409 case.
+- [x] Postman: an Orders folder. It places an order and cancels it, walks a second order through every status, and tries each 409 case.
 
 ## When the four entities are done
 
 ### Sample data
 
-- [ ] `config/DataSeeder implements CommandLineRunner`. When all four collections are empty (`count()` on each repository), it saves sample data with `saveAll`:
+- [x] `config/DataSeeder implements CommandLineRunner`. When all four collections are empty (`count()` on each repository), it saves sample data with `saveAll`:
   - 3 sellers, one of them INACTIVE
   - at least 8 products covering all six categories. One has 0 units (OUT_OF_STOCK), and one is DISCONTINUED.
   - 4 customers
   - 5 orders, one in each status, whose subtotals and totals add up
-- [ ] Use made-up data only, such as `@example.com` emails and 555 phone numbers. This repo is public.
-- [ ] The seeder saves straight through the repositories and skips the service rules, so keep the sample data consistent by hand
-- [ ] Everyone shares one Atlas database, so the seeder only runs once for the whole group. To start over, someone deletes the four collections in Compass, after telling the group.
+- [x] Use made-up data only, such as `@example.com` emails and 555 phone numbers. This repo is public.
+- [x] The seeder saves straight through the repositories and skips the service rules, so keep the sample data consistent by hand
+- [x] Everyone shares one Atlas database, so the seeder only runs once for the whole group. To start over, someone deletes the four collections in Compass, after telling the group.
 - [ ] Before submission, export each collection from MongoDB Compass (Export Data, JSON format) into a `database/` folder at the repo root: `sellers.json`, `products.json`, `customers.json` and `orders.json`. That folder is the "MongoDB Database" deliverable.
 
 ### Testing
 
-- [ ] Service tests use Mockito and StepVerifier, without Spring or a database: `@ExtendWith(MockitoExtension.class)`, `@Mock` for the repositories and `@InjectMocks` for the service. They're fast and can't touch the group's data. Mockito, JUnit and reactor-test already come with the test starters.
-- [ ] Controller tests:
-  - Annotate the class with `@WebFluxTest(SellerController.class)`, from `org.springframework.boot.webflux.test.autoconfigure`.
-  - Mock the service with `@MockitoBean`. Boot 4 removed `@MockBean`.
-  - Add `@Import(SecurityConfig.class)`, because `@WebFluxTest` doesn't pick up `SecurityConfig` by itself.
-  - Send the admin account with `.headers(h -> h.setBasicAuth("admin", password))`.
-  - That also lets you test the security rules: no credentials gives 401, and `user` gets 403 on `/api/**`.
-- [ ] A test that needs the real database adds `@SpringBootTest(properties = { "spring.mongodb.database=marketplace-test", "eureka.client.enabled=false" })`. It then uses a separate test database and doesn't register with Eureka. Add the same properties to `MarketplaceServiceApplicationTests`. Never call `deleteAll()` on the `marketplace` database.
-- [ ] Postman collection `postman/marketplace-service.postman_collection.json` at the repo root:
-  - one folder per entity
+- [x] Unit tests cover the order rules only (`OrderServiceTest`), and the Postman collection covers everything else. Instructions.md asks for both unit tests and Postman API tests.
+- [x] `OrderServiceTest` uses Mockito and StepVerifier, without Spring or a database: `@ExtendWith(MockitoExtension.class)`, `@Mock` for the repositories and `@InjectMocks` for the service. It's fast and can't touch the group's data. Mockito, JUnit and reactor-test already come with the test starters. In Eclipse: right-click it → Run As → JUnit Test.
+- [x] A test that needs the real database adds `@SpringBootTest(properties = { "spring.mongodb.database=marketplace-test", "eureka.client.enabled=false" })`. It then uses a separate test database and doesn't register with Eureka. Add the same properties to `MarketplaceServiceApplicationTests`. Never call `deleteAll()` on the `marketplace` database.
+- [x] Postman collection `postman/marketplace-service.postman_collection.json` at the repo root, with click-by-click steps in `postman/README.md`:
+  - one folder per entity, plus a Cleanup folder that deletes what the run created
   - an `ms1` variable set to `http://localhost:8081`
-  - Basic Auth with the `admin` account on the collection
+  - a test on every request, so "Run collection" checks everything at once
   - Before adding requests, import the latest file from the repo. Afterwards, export it back over the file (Collection v2.1) and commit it.
+- [ ] Basic Auth with the `admin` account on the Postman collection, once Spring Security is in
 
 ## Before submission
 
@@ -478,5 +456,5 @@ The easiest Place Orders form:
    */
   ```
   In templates, write it as `<!-- ... -->` right after `<!DOCTYPE html>`. In `application.properties`, start each line with `#`.
-- [ ] Each method has a comment saying what it does. Instructions.md says the method names and their comments count.
+- [ ] Each method has a short comment saying what it does. Instructions.md says the method names and their comments count. Getters and setters can share one `// Getters and setters` line.
 - [ ] The `database/` export and the Postman collection are up to date
