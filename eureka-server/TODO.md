@@ -42,12 +42,12 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [marketpl
 
 ## Before submission
 
-- [x] Header at the top of each file in this project, as Instructions.md asks. The student numbers and submission date are still placeholders and need filling in. That's `EurekaServerApplication.java`, `EurekaServerApplicationTests.java` and `application.properties`.
+- [x] Header at the top of each file in this project, as Instructions.md asks. The submission date is still a placeholder and needs filling in. That's `EurekaServerApplication.java`, `EurekaServerApplicationTests.java` and `application.properties`.
   ```java
   /*
    * COMP303-402 Group 7, Final Group Project: Online Marketplace
-   * Julian Sellanes (<student number>), Josefina Sellanes (<student number>),
-   * Alice Huynh (<student number>), Adrian Myers (<student number>)
+   * Julian Sellanes (301494667), Josefina Sellanes (301494647),
+   * Alice Huynh (301341638), Adrian Myers (301214610)
    * Submission date: <date>
    */
   ```

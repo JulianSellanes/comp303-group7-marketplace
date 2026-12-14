@@ -89,20 +89,15 @@ The Thymeleaf pages use a login form, and `/api/**` uses HTTP Basic. Do this ear
 
 Each entity's Pages table below has a "Who" column. "USER" there means any signed-in account with role USER, which `admin` also has.
 
-- [ ] One person adds Spring Security to `pom.xml` and runs Maven → Update Project, so Eclipse downloads it. Then they commit the `pom.xml`, and everyone else runs Maven → Update Project after pulling.
+- [x] One person adds Spring Security to `pom.xml` and runs Maven → Update Project, so Eclipse downloads it. Then they commit the `pom.xml`, and everyone else runs Maven → Update Project after pulling. There's no `-test` starter, since Postman tests the security.
   ```xml
   <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security</artifactId>
   </dependency>
-  <dependency>
-      <groupId>org.springframework.boot</groupId>
-      <artifactId>spring-boot-starter-security-test</artifactId>
-      <scope>test</scope>
-  </dependency>
   ```
-- [ ] The three passwords go in `application.properties`, for example `marketplace.security.admin-password=...`, and `SecurityConfig` reads them with `@Value`. This repo is public, so use made-up demo passwords only. List the accounts in the root README so everyone can sign in during the demo.
-- [ ] `config/SecurityConfig` (`@Configuration`, `@EnableWebFluxSecurity`):
+- [x] The three passwords come from the `ADMIN_PASSWORD`, `USER_PASSWORD` and `GATEWAY_PASSWORD` environment variables, through `marketplace.security.admin-password=${ADMIN_PASSWORD}` and the like in `application.properties`. `SecurityConfig` reads them with `@Value`. The root README lists the accounts and which run configuration needs which variable.
+- [x] `config/SecurityConfig` (`@Configuration`, `@EnableWebFluxSecurity`):
   - A `PasswordEncoder` bean (`BCryptPasswordEncoder`), and a `MapReactiveUserDetailsService` bean with the three accounts. Their passwords are encoded with that encoder.
   - `apiSecurity`: a `SecurityWebFilterChain` bean with `@Order(1)` and `securityMatcher(ServerWebExchangeMatchers.pathMatchers("/api/**"))`.
     - Every request needs role ADMIN or GATEWAY.
@@ -110,10 +105,10 @@ Each entity's Pages table below has a "Who" column. "USER" there means any signe
     - CSRF is off, since api-gateway and Postman don't send a CSRF token.
   - `webSecurity`: a second chain with `@Order(2)` for everything else.
     - `/login` and `/css/**` are open to everyone.
-    - The ADMIN routes from the Pages tables need role ADMIN.
+    - The ADMIN routes from the Pages tables need role ADMIN. They're checked first, so `/sellers/new` isn't taken for a seller ID.
     - Every other page needs role USER.
     - The login form, logout and CSRF are on.
-- [ ] The week-12 recipe (`recipe_6_5_i`) chains `.and()`, which Spring Security 7 (part of Boot 4.1) removed. Write each part as a lambda instead, for example `http.authorizeExchange(ex -> ex.pathMatchers("/sellers/new").hasRole("ADMIN"))`.
+- [x] The week-12 recipe (`recipe_6_5_i`) chains `.and()`, which Spring Security 7 (part of Boot 4.1) removed. Write each part as a lambda instead, for example `http.authorizeExchange(ex -> ex.pathMatchers("/sellers/new").hasRole("ADMIN"))`.
 - [ ] `config/SecurityModelAdvice`, a `@ControllerAdvice(basePackages = "com.group7.marketplace.web")`. It's limited to the Thymeleaf controllers because `/api/**` has no CSRF token to read. It has two `@ModelAttribute` methods:
   - The CSRF token. Read the `Mono<CsrfToken>` stored in the exchange attributes under `CsrfToken.class.getName()`. Once it arrives, put the token back in the exchange attributes under `CsrfRequestDataValueProcessor.DEFAULT_CSRF_ATTR_NAME`. Every form with `th:action` then gets its hidden `_csrf` field by itself. Without this, every form POST answers 403 "An expected CSRF token cannot be found".
   - `isAdmin` and `username`, from `exchange.getPrincipal()`. The pages use them to show the user's name and to hide admin-only buttons with `th:if="${isAdmin}"`. Hiding a button only changes what users see. `SecurityConfig` is what blocks the request.
@@ -436,13 +431,13 @@ The easiest Place Orders form:
 
 - [x] Unit tests cover the order rules only (`OrderServiceTest`), and the Postman collection covers everything else. Instructions.md asks for both unit tests and Postman API tests.
 - [x] `OrderServiceTest` uses Mockito and StepVerifier, without Spring or a database: `@ExtendWith(MockitoExtension.class)`, `@Mock` for the repositories and `@InjectMocks` for the service. It's fast and can't touch the group's data. Mockito, JUnit and reactor-test already come with the test starters. In Eclipse: right-click it → Run As → JUnit Test.
-- [x] A test that needs the real database adds `@SpringBootTest(properties = { "spring.mongodb.database=marketplace-test", "eureka.client.enabled=false" })`. It then uses a separate test database and doesn't register with Eureka. Add the same properties to `MarketplaceServiceApplicationTests`. Never call `deleteAll()` on the `marketplace` database.
+- [x] A test that needs the real database copies the `@SpringBootTest` properties of `MarketplaceServiceApplicationTests`: a separate `marketplace-test` database, `eureka.client.enabled=false`, and dummy values for the three passwords. It then doesn't register with Eureka or need the password variables. Never call `deleteAll()` on the `marketplace` database.
 - [x] Postman collection `postman/marketplace-service.postman_collection.json` at the repo root, with click-by-click steps in `postman/README.md`:
   - one folder per entity, plus a Cleanup folder that deletes what the run created
   - an `ms1` variable set to `http://localhost:8081`
   - a test on every request, so "Run collection" checks everything at once
   - Before adding requests, import the latest file from the repo. Afterwards, export it back over the file (Collection v2.1) and commit it.
-- [ ] Basic Auth with the `admin` account on the Postman collection, once Spring Security is in
+- [x] Basic Auth with the `admin` account on the Postman collection. The three passwords are collection variables, empty in the file, and a Security folder checks the 401, 403 and 200 answers.
 
 ## Before submission
 
@@ -450,8 +445,8 @@ The easiest Place Orders form:
   ```java
   /*
    * COMP303-402 Group 7, Final Group Project: Online Marketplace
-   * Julian Sellanes (<student number>), Josefina Sellanes (<student number>),
-   * Alice Huynh (<student number>), Adrian Myers (<student number>)
+   * Julian Sellanes (301494667), Josefina Sellanes (301494647),
+   * Alice Huynh (301341638), Adrian Myers (301214610)
    * Submission date: <date>
    */
   ```
