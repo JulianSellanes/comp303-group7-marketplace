@@ -25,8 +25,10 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [eureka-s
   marketplace.service.url=http://marketplace-service
   # The account that marketplace-service's SecurityConfig created for api-gateway
   marketplace.service.username=gateway
-  marketplace.service.password=<the gateway demo password from marketplace-service>
+  # From the GATEWAY_PASSWORD environment variable, the same password marketplace-service has for gateway
+  marketplace.service.password=${GATEWAY_PASSWORD}
   ```
+  api-gateway's run configuration needs `GATEWAY_PASSWORD`, see the root README.
 - [x] `config/WebClientConfig`:
   - A `WebClient.Builder` bean marked `@LoadBalanced` (`org.springframework.cloud.client.loadbalancer.LoadBalanced`). It turns `http://marketplace-service` into the host and port Eureka has for it.
   - A `WebClient` bean built from that builder with `baseUrl(...)` and `defaultHeaders(h -> h.setBasicAuth(username, password))`. The three values are read with `@Value`.
@@ -119,7 +121,7 @@ This is the one endpoint marketplace-service doesn't have. It shows the gateway 
 ## Error handling checks
 
 - [ ] Stop marketplace-service. Every endpoint answers 503 with the JSON message, and the gateway keeps running. Start it again, and everything works once it has registered.
-- [ ] Set a wrong `marketplace.service.password`, and the endpoints answer 502
+- [ ] Set a wrong `GATEWAY_PASSWORD` in api-gateway's run configuration, and the endpoints answer 502
 - [ ] A 400, a 404 and a 409 from marketplace-service reach Postman unchanged
 - [ ] With React running, a PUT, a PATCH and a DELETE work without CORS errors in the browser console
 - [ ] Optional: a timeout on the calls (`.timeout(Duration.ofSeconds(5))`), answered with 504 Gateway Timeout
@@ -146,8 +148,8 @@ Instructions.md lets Microservice 2 use MongoDB for extra data, such as an acces
   ```java
   /*
    * COMP303-402 Group 7, Final Group Project: Online Marketplace
-   * Julian Sellanes (<student number>), Josefina Sellanes (<student number>),
-   * Alice Huynh (<student number>), Adrian Myers (<student number>)
+   * Julian Sellanes (301494667), Josefina Sellanes (301494647),
+   * Alice Huynh (301341638), Adrian Myers (301214610)
    * Submission date: <date>
    */
   ```
