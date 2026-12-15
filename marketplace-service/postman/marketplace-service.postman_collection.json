@@ -1,0 +1,1201 @@
+﻿{
+    "info":  {
+                 "name":  "marketplace-service",
+                 "schema":  "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+             },
+    "auth":  {
+                 "type":  "basic",
+                 "basic":  [
+                               {
+                                   "key":  "username",
+                                   "value":  "admin",
+                                   "type":  "string"
+                               },
+                               {
+                                   "key":  "password",
+                                   "value":  "admin123",
+                                   "type":  "string"
+                               }
+                           ]
+             },
+    "event":  [
+                  {
+                      "listen":  "test",
+                      "script":  {
+                                     "type":  "text/javascript",
+                                     "exec":  [
+                                                  "pm.test(\u0027HTTP status is an API response\u0027, function () { pm.expect(pm.response.code).to.be.oneOf([200, 201, 204, 400, 404, 409]); });"
+                                              ]
+                                 }
+                  }
+              ],
+    "variable":  [
+                     {
+                         "key":  "ms1",
+                         "value":  "http://localhost:8081"
+                     },
+                     {
+                         "key":  "sellerId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "productId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "customerId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "orderId",
+                         "value":  "1"
+                     },
+                     {
+                         "key":  "statusOrderId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "cancelOrderId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "protectedOrderId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "createdSellerId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "createdProductId",
+                         "type":  "string",
+                         "value":  ""
+                     },
+                     {
+                         "key":  "createdCustomerId",
+                         "type":  "string",
+                         "value":  ""
+                     }
+                 ],
+    "item":  [
+                 {
+                     "name":  "Sellers",
+                     "item":  [
+                                  {
+                                      "name":  "List sellers",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/sellers"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "listen":  "test",
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027200 OK\u0027, () =\u003e pm.response.to.have.status(200));"
+                                                                                ]
+                                                                   }
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Get seller",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/sellers/{{sellerId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Create seller",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"sellerName\":\"Demo Seller\",\"businessName\":\"Demo Goods\",\"email\":\"demo-seller@example.com\",\"phone\":\"555-0199\",\"businessAddress\":\"1 Demo St\",\"status\":\"ACTIVE\"}"
+                                                               },
+                                                      "url":  "{{ms1}}/api/sellers"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Created record and saved its ID\u0027, function () { pm.response.to.have.status(201); pm.collectionVariables.set(\u0027createdSellerId\u0027, pm.response.json().sellerId); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Update seller",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"sellerName\":\"Demo Seller Updated\",\"businessName\":\"Demo Goods\",\"email\":\"demo-seller@example.com\",\"phone\":\"555-0199\",\"businessAddress\":\"1 Demo St\",\"status\":\"ACTIVE\"}"
+                                                               },
+                                                      "url":  "{{ms1}}/api/sellers/{{createdSellerId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Missing seller returns 404",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/sellers/999999"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 404\u0027, function () { pm.response.to.have.status(404); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Invalid seller returns 400",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/sellers",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 400\u0027, function () { pm.response.to.have.status(400); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Seller with products cannot be deleted",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{ms1}}/api/sellers/1"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 409\u0027, function () { pm.response.to.have.status(409); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Products",
+                     "item":  [
+                                  {
+                                      "name":  "List products",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/products"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get product",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/products/{{productId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Products by seller",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/products/seller/{{sellerId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Search products",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  {
+                                                                  "raw":  "{{ms1}}/api/products/search?name=mouse\u0026category=Electronics",
+                                                                  "host":  [
+                                                                               "{{ms1}}"
+                                                                           ],
+                                                                  "path":  [
+                                                                               "api",
+                                                                               "products",
+                                                                               "search"
+                                                                           ],
+                                                                  "query":  [
+                                                                                {
+                                                                                    "key":  "name",
+                                                                                    "value":  "mouse"
+                                                                                },
+                                                                                {
+                                                                                    "key":  "category",
+                                                                                    "value":  "Electronics"
+                                                                                }
+                                                                            ]
+                                                              }
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Create product",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"productName\":\"Demo Widget\",\"description\":\"A demo product\",\"category\":\"Electronics\",\"price\":12.5,\"quantityAvailable\":4,\"sellerId\":1,\"status\":\"AVAILABLE\"}"
+                                                               },
+                                                      "url":  "{{ms1}}/api/products"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Created record and saved its ID\u0027, function () { pm.response.to.have.status(201); pm.collectionVariables.set(\u0027createdProductId\u0027, pm.response.json().productId); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Update product",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"productName\":\"Demo Widget\",\"description\":\"Updated demo product\",\"category\":\"Electronics\",\"price\":13.5,\"quantityAvailable\":4,\"sellerId\":1,\"status\":\"AVAILABLE\"}"
+                                                               },
+                                                      "url":  "{{ms1}}/api/products/{{createdProductId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Search products by name",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/products/search?name=mouse"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Search products by category",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/products/search?category=Electronics"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Missing product returns 404",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/products/999999"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 404\u0027, function () { pm.response.to.have.status(404); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Unknown seller returns 400",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/products",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"productName\":\"Bad seller sample\",\"description\":\"Test item\",\"category\":\"Toys\",\"price\":4.0,\"quantityAvailable\":1,\"sellerId\":999999,\"status\":\"AVAILABLE\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 400\u0027, function () { pm.response.to.have.status(400); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Inactive seller returns 409",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/products",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"productName\":\"Inactive seller sample\",\"description\":\"Test item\",\"category\":\"Toys\",\"price\":4.0,\"quantityAvailable\":1,\"sellerId\":3,\"status\":\"AVAILABLE\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 409\u0027, function () { pm.response.to.have.status(409); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Customers",
+                     "item":  [
+                                  {
+                                      "name":  "List customers",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/customers"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Get customer",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/customers/{{customerId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Create customer",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"firstName\":\"Demo\",\"lastName\":\"Customer\",\"email\":\"demo-customer@example.com\",\"phone\":\"555-0188\",\"shippingAddress\":\"2 Demo St\",\"city\":\"Toronto\",\"country\":\"Canada\"}"
+                                                               },
+                                                      "url":  "{{ms1}}/api/customers"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Created record and saved its ID\u0027, function () { pm.response.to.have.status(201); pm.collectionVariables.set(\u0027createdCustomerId\u0027, pm.response.json().customerId); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Update customer",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "mode":  "raw",
+                                                                   "raw":  "{\"firstName\":\"Demo\",\"lastName\":\"Customer Updated\",\"email\":\"demo-customer@example.com\",\"phone\":\"555-0188\",\"shippingAddress\":\"2 Demo St\",\"city\":\"Toronto\",\"country\":\"Canada\"}"
+                                                               },
+                                                      "url":  "{{ms1}}/api/customers/{{createdCustomerId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Missing customer returns 404",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/customers/999999"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 404\u0027, function () { pm.response.to.have.status(404); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Invalid customer returns 400",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/customers",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 400\u0027, function () { pm.response.to.have.status(400); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Customer with orders cannot be deleted",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{ms1}}/api/customers/1"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 409\u0027, function () { pm.response.to.have.status(409); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Orders",
+                     "item":  [
+                                  {
+                                      "name":  "List orders",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/orders"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Get order",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/orders/{{orderId}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Orders by customer",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/orders/customer/{{customerId}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Missing order returns 404",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/orders/999999"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 404\u0027, function () { pm.response.to.have.status(404); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Missing order customer returns 404",
+                                      "request":  {
+                                                      "method":  "GET",
+                                                      "url":  "{{ms1}}/api/orders/customer/999999"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 404\u0027, function () { pm.response.to.have.status(404); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Invalid order returns 400",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/orders",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 400\u0027, function () { pm.response.to.have.status(400); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Place status workflow order",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/orders",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"customerId\":1,\"items\":[{\"productId\":2,\"quantity\":1}]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Order created\u0027, function () { pm.response.to.have.status(201); pm.collectionVariables.set(\u0027statusOrderId\u0027, pm.response.json().orderId); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Update shipping address",
+                                      "request":  {
+                                                      "method":  "PUT",
+                                                      "url":  "{{ms1}}/api/orders/{{statusOrderId}}",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"shippingAddress\":\"22 Demo Ave, Toronto\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Skipped status returns 409",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "url":  "{{ms1}}/api/orders/{{statusOrderId}}/status",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"status\":\"DELIVERED\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 409\u0027, function () { pm.response.to.have.status(409); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Advance to PROCESSING",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "url":  "{{ms1}}/api/orders/{{statusOrderId}}/status",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"status\":\"PROCESSING\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Advance to SHIPPED",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "url":  "{{ms1}}/api/orders/{{statusOrderId}}/status",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"status\":\"SHIPPED\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Shipped order cannot be cancelled",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "url":  "{{ms1}}/api/orders/{{statusOrderId}}/cancel"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 409\u0027, function () { pm.response.to.have.status(409); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Advance to DELIVERED",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "url":  "{{ms1}}/api/orders/{{statusOrderId}}/status",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"status\":\"DELIVERED\"}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Place cancellation workflow order",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/orders",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"customerId\":1,\"items\":[{\"productId\":2,\"quantity\":1}]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Cancellation order created\u0027, function () { pm.response.to.have.status(201); pm.collectionVariables.set(\u0027cancelOrderId\u0027, pm.response.json().orderId); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Cancel placed order and restore stock",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "url":  "{{ms1}}/api/orders/{{cancelOrderId}}/cancel"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Delete cancelled order",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{ms1}}/api/orders/{{cancelOrderId}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 204\u0027, function () { pm.response.to.have.status(204); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Place protected order",
+                                      "request":  {
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/orders",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ],
+                                                      "body":  {
+                                                                   "raw":  "{\"customerId\":1,\"items\":[{\"productId\":2,\"quantity\":1}]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               }
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Protected order created\u0027, function () { pm.response.to.have.status(201); pm.collectionVariables.set(\u0027protectedOrderId\u0027, pm.response.json().orderId); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Placed order cannot be deleted",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{ms1}}/api/orders/{{protectedOrderId}}"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 409\u0027, function () { pm.response.to.have.status(409); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Cancel protected order for cleanup",
+                                      "request":  {
+                                                      "method":  "PATCH",
+                                                      "url":  "{{ms1}}/api/orders/{{protectedOrderId}}/cancel"
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 200\u0027, function () { pm.response.to.have.status(200); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Insufficient stock returns 409",
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"customerId\":1,\"items\":[{\"productId\":7,\"quantity\":4}]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/orders",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 409\u0027, function () { pm.response.to.have.status(409); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Duplicate order item returns 400",
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"customerId\":1,\"items\":[{\"productId\":2,\"quantity\":1},{\"productId\":2,\"quantity\":1}]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/orders",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 400\u0027, function () { pm.response.to.have.status(400); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  },
+                                  {
+                                      "name":  "Out of stock product returns 409",
+                                      "request":  {
+                                                      "body":  {
+                                                                   "raw":  "{\"customerId\":1,\"items\":[{\"productId\":5,\"quantity\":1}]}",
+                                                                   "options":  {
+                                                                                   "raw":  {
+                                                                                               "language":  "json"
+                                                                                           }
+                                                                               },
+                                                                   "mode":  "raw"
+                                                               },
+                                                      "method":  "POST",
+                                                      "url":  "{{ms1}}/api/orders",
+                                                      "header":  [
+                                                                     {
+                                                                         "key":  "Content-Type",
+                                                                         "value":  "application/json"
+                                                                     }
+                                                                 ]
+                                                  },
+                                      "event":  [
+                                                    {
+                                                        "script":  {
+                                                                       "exec":  [
+                                                                                    "pm.test(\u0027Expected HTTP 409\u0027, function () { pm.response.to.have.status(409); });"
+                                                                                ],
+                                                                       "type":  "text/javascript"
+                                                                   },
+                                                        "listen":  "test"
+                                                    }
+                                                ]
+                                  }
+                              ]
+                 },
+                 {
+                     "name":  "Cleanup",
+                     "item":  [
+                                  {
+                                      "name":  "Delete created seller",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{ms1}}/api/sellers/{{createdSellerId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Delete created product",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{ms1}}/api/products/{{createdProductId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Delete created customer",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{ms1}}/api/customers/{{createdCustomerId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Delete delivered workflow order",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{ms1}}/api/orders/{{statusOrderId}}"
+                                                  }
+                                  },
+                                  {
+                                      "name":  "Delete protected order after cancellation",
+                                      "request":  {
+                                                      "method":  "DELETE",
+                                                      "url":  "{{ms1}}/api/orders/{{protectedOrderId}}"
+                                                  }
+                                  }
+                              ]
+                 }
+             ]
+}

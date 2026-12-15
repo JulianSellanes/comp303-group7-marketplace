@@ -69,3 +69,13 @@ A service might start before eureka-server is up. In that case it logs "Connect 
 
 - If `react-client/package.json` changed after you pull, run `npm install` in `react-client` again.
 - If a `pom.xml` changed, right-click that project in Eclipse and choose **Maven → Update Project** (Alt+F5).
+
+## Marketplace service demo accounts
+
+These made-up credentials are for the public project demo:
+
+- user / user123: signed-in marketplace user
+- admin / admin123: administrator and Postman API account
+- gateway / gateway123: API gateway Basic Auth account
+
+Change the credentials in marketplace-service/src/main/resources/application.properties and update the gateway and Postman settings together if they change.
