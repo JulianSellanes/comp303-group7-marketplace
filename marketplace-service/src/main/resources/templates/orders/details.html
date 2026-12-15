@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head(${'Order ' + order.orderId})}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<main class="page">
+			<div class="card narrow">
+				<div class="card-title">
+					<h1 th:text="'Order ' + ${order.orderId}">Order</h1>
+					<span class="badge" th:classappend="${'badge-' + order.status}" th:text="${order.status}"></span>
+				</div>
+				<div th:replace="~{fragments :: messages}"></div>
+
+				<dl class="details">
+					<dt>Customer</dt>
+					<dd><a th:href="@{/customers/{id}(id=${customer.customerId})}"
+							th:text="${customer.firstName + ' ' + customer.lastName}"></a></dd>
+					<dt>Placed on</dt>
+					<dd th:text="${#temporals.format(order.orderDate, 'yyyy-MM-dd HH:mm')}"></dd>
+					<dt>Shipping address</dt>
+					<dd th:text="${order.shippingAddress}"></dd>
+				</dl>
+
+				<!-- Each item keeps the name and price from when the order was placed -->
+				<h2>Items</h2>
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>Product</th>
+								<th class="number">Unit price</th>
+								<th class="number">Quantity</th>
+								<th class="number">Subtotal</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="item : ${order.items}">
+								<td th:text="${item.productName}"></td>
+								<td class="number" th:text="${'$' + #numbers.formatDecimal(item.unitPrice, 1, 'COMMA', 2, 'POINT')}"></td>
+								<td class="number" th:text="${item.quantity}"></td>
+								<td class="number" th:text="${'$' + #numbers.formatDecimal(item.subtotal, 1, 'COMMA', 2, 'POINT')}"></td>
+							</tr>
+							<tr class="total-row">
+								<td colspan="3">Total</td>
+								<td class="number" th:text="${'$' + #numbers.formatDecimal(order.totalAmount, 1, 'COMMA', 2, 'POINT')}"></td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<!-- Only the buttons this status allows. SecurityConfig and OrderService check each one again. -->
+				<div class="buttons">
+					<form class="inline-form" th:if="${isAdmin and order.status.next() != null}" method="post"
+							th:action="@{/orders/{id}/status(id=${order.orderId})}">
+						<input type="hidden" name="status" th:value="${order.status.next()}">
+						<button type="submit" class="btn" th:text="'Move to ' + ${order.status.next()}">Move</button>
+					</form>
+					<form class="inline-form" th:if="${order.status.canChange()}" method="post"
+							th:action="@{/orders/{id}/cancel(id=${order.orderId})}"
+							th:onsubmit="|return confirm('Cancel order ${order.orderId}?')|">
+						<button type="submit" class="btn btn-danger">Cancel order</button>
+					</form>
+					<form class="inline-form" method="post"
+							th:if="${isAdmin and (order.status.name() == 'CANCELLED' or order.status.name() == 'DELIVERED')}"
+							th:action="@{/orders/{id}/delete(id=${order.orderId})}"
+							th:onsubmit="|return confirm('Delete order ${order.orderId}?')|">
+						<button type="submit" class="btn btn-danger">Delete order</button>
+					</form>
+					<a class="btn btn-secondary" th:href="@{/orders}">Back to Order History</a>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>

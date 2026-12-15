@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head(${seller.businessName})}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<main class="page">
+			<div class="card narrow">
+				<div class="card-title">
+					<h1 th:text="${seller.businessName}">Seller</h1>
+					<div th:if="${isAdmin}">
+						<a class="btn btn-secondary" th:href="@{/sellers/{id}/edit(id=${seller.sellerId})}">Edit</a>
+						<form class="inline-form" method="post"
+								th:action="@{/sellers/{id}/delete(id=${seller.sellerId})}"
+								th:onsubmit="|return confirm('Delete seller ${seller.sellerId}?')|">
+							<button type="submit" class="btn btn-danger">Delete</button>
+						</form>
+					</div>
+				</div>
+				<div th:replace="~{fragments :: messages}"></div>
+
+				<dl class="details">
+					<dt>Seller ID</dt>
+					<dd th:text="${seller.sellerId}"></dd>
+					<dt>Seller name</dt>
+					<dd th:text="${seller.sellerName}"></dd>
+					<dt>Business name</dt>
+					<dd th:text="${seller.businessName}"></dd>
+					<dt>Email</dt>
+					<dd th:text="${seller.email}"></dd>
+					<dt>Phone</dt>
+					<dd th:text="${seller.phone}"></dd>
+					<dt>Business address</dt>
+					<dd th:text="${seller.businessAddress}"></dd>
+					<dt>Registration date</dt>
+					<dd th:text="${seller.registrationDate}"></dd>
+					<dt>Status</dt>
+					<dd><span class="badge" th:classappend="${'badge-' + seller.status}" th:text="${seller.status}"></span></dd>
+				</dl>
+
+				<h2>Products</h2>
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Product</th>
+								<th>Category</th>
+								<th class="number">Price</th>
+								<th class="number">Stock</th>
+								<th>Status</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="p : ${products}">
+								<td th:text="${p.productId}"></td>
+								<td th:text="${p.productName}"></td>
+								<td th:text="${p.category}"></td>
+								<td class="number" th:text="${'$' + #numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}"></td>
+								<td class="number" th:text="${p.quantityAvailable}"></td>
+								<td><span class="badge" th:classappend="${'badge-' + p.status}" th:text="${p.status}"></span></td>
+								<td class="actions"><a class="btn btn-small" th:href="@{/products/{id}(id=${p.productId})}">View</a></td>
+							</tr>
+							<tr th:if="${products.isEmpty()}">
+								<td colspan="7" class="empty">This seller has no products.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="buttons">
+					<a class="btn btn-secondary" th:href="@{/sellers}">Back to sellers</a>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>

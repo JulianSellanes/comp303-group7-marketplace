@@ -23,7 +23,7 @@ Do these first: every entity uses them.
 
 ### Structure
 
-- [ ] Packages under `com.group7.marketplace`:
+- [x] Packages under `com.group7.marketplace`:
   - `model`: entities, enums and small request classes
   - `repository`: one `ReactiveMongoRepository` per entity
   - `service`: the business rules. This is the only layer that uses the repositories.
@@ -59,8 +59,8 @@ Do these first: every entity uses them.
 
 ### Pages
 
-- [ ] `templates/fragments.html` holds the `<head>`, the navigation menu and a footer. Every page includes them with `th:replace`, and all styles go in `static/css/style.css`.
-- [ ] The navigation menu has the items Instructions.md lists, plus the signed-in user's name and a Logout button:
+- [x] `templates/fragments.html` holds the `<head>`, the navigation menu and a footer. Every page includes them with `th:replace`, and all styles go in `static/css/style.css`.
+- [x] The navigation menu has the items Instructions.md lists, plus the signed-in user's name and a Logout button:
 
 | Menu item | Route |
 | --- | --- |
@@ -72,10 +72,12 @@ Do these first: every entity uses them.
 | Place Orders | `/orders/new` |
 | Order History | `/orders` |
 
-- [ ] `web/HomeController`: `GET /` shows `index.html`. It's a small dashboard with the number of sellers, products, customers and orders, and links to each page.
-- [ ] Web controllers call the services, never the REST controllers or `/api` URLs.
+- [x] `web/HomeController`: `GET /` shows `index.html`. It's a small dashboard with the number of sellers, products, customers and orders, and links to each page.
+- [x] Web controllers call the services, never the REST controllers or `/api` URLs.
   - When a service fails with a `ResponseStatusException`, the controller catches it with `onErrorResume` and shows its message on the page, for example by redirecting with `?error=...`.
   - Validation errors show next to their fields with `th:errors`.
+- [x] `templates/error/error.html` is the error page for the browser. Boot's error handler shows it for any error a page doesn't handle itself (400, 403, 404 and 500), with the status and one sentence about it. The REST API keeps its JSON errors.
+- [x] `messages.properties` swaps Spring's long "Failed to convert..." message for "Enter a whole number." or "Enter a number." when a number box gets letters
 
 ### Security
 
@@ -108,12 +110,13 @@ Each entity's Pages table below has a "Who" column. "USER" there means any signe
     - The ADMIN routes from the Pages tables need role ADMIN. They're checked first, so `/sellers/new` isn't taken for a seller ID.
     - Every other page needs role USER.
     - The login form, logout and CSRF are on.
+    - A signed-in account without the role gets the error page with 403. An `accessDeniedHandler` answers with a 403 `ResponseStatusException` instead of Spring's plain "Access Denied" text.
 - [x] The week-12 recipe (`recipe_6_5_i`) chains `.and()`, which Spring Security 7 (part of Boot 4.1) removed. Write each part as a lambda instead, for example `http.authorizeExchange(ex -> ex.pathMatchers("/sellers/new").hasRole("ADMIN"))`.
-- [ ] `config/SecurityModelAdvice`, a `@ControllerAdvice(basePackages = "com.group7.marketplace.web")`. It's limited to the Thymeleaf controllers because `/api/**` has no CSRF token to read. It has two `@ModelAttribute` methods:
+- [x] `config/SecurityModelAdvice`, a `@ControllerAdvice(basePackages = "com.group7.marketplace.web")`. It's limited to the Thymeleaf controllers because `/api/**` has no CSRF token to read. It has three `@ModelAttribute` methods:
   - The CSRF token. Read the `Mono<CsrfToken>` stored in the exchange attributes under `CsrfToken.class.getName()`. Once it arrives, put the token back in the exchange attributes under `CsrfRequestDataValueProcessor.DEFAULT_CSRF_ATTR_NAME`. Every form with `th:action` then gets its hidden `_csrf` field by itself. Without this, every form POST answers 403 "An expected CSRF token cannot be found".
   - `isAdmin` and `username`, from `exchange.getPrincipal()`. The pages use them to show the user's name and to hide admin-only buttons with `th:if="${isAdmin}"`. Hiding a button only changes what users see. `SecurityConfig` is what blocks the request.
-- [ ] Logout is a small form with `th:action="@{/logout}" method="post"`, not a link, because it needs the CSRF token
-- [ ] Optional: your own Thymeleaf login page instead of Spring's default one. That's `GET /login` in `web/LoginController`, plus `formLogin(form -> form.loginPage("/login"))`.
+- [x] Logout is a small form with `th:action="@{/logout}" method="post"`, not a link, because it needs the CSRF token
+- [x] The login page is Spring's default one. Our own Thymeleaf login page was optional (`GET /login` in `web/LoginController`, plus `formLogin(form -> form.loginPage("/login"))`), and we didn't need it.
 
 ## Sellers
 
@@ -167,7 +170,7 @@ Class `model.Seller`, collection `sellers`.
   - `update(id, seller)`: 404 when missing; keeps the ID and registration date
   - `delete(id)`: 404 when missing. 409 when `ProductRepository.countBySellerId(id)` is above 0, which needs the repository from the Products section.
 - [x] `controller/SellerController` (`@RequestMapping("/api/sellers")`): the endpoints above, with `@Valid` on request bodies
-- [ ] `web/SellerWebController` and the three templates
+- [x] `web/SellerWebController` and the three templates
 - [x] Postman: a Sellers folder with one request per endpoint, plus one for each error code. The DELETE requests are in the Cleanup folder, which runs last.
 
 ## Products
@@ -232,7 +235,7 @@ Class `model.Product`, collection `products`.
   - `findByProductNameContainingIgnoreCaseAndCategory(name, category)`
 - [x] `service/ProductService`: `getAll()`, `getById(id)`, `getBySeller(sellerId)`, `search(name, category)`, `create(product)`, `update(id, product)`, `delete(id)` and `applyStockStatus(product)`. `applyStockStatus` is `static`, so `OrderService` uses it without needing `ProductService`.
 - [x] `controller/ProductController` (`@RequestMapping("/api/products")`). `search` takes both parameters as `@RequestParam(required = false)`.
-- [ ] `web/ProductWebController` and the four templates
+- [x] `web/ProductWebController` and the four templates
 - [x] Postman: a Products folder, including searches by name, by category and by both
 
 ## Customers
@@ -282,7 +285,7 @@ Class `model.Customer`, collection `customers`.
 - [x] `repository/CustomerRepository` with `findFirstByOrderByCustomerIdDesc()`
 - [x] `service/CustomerService`: `getAll()`, `getById(id)`, `create(customer)`, `update(id, customer)` and `delete(id)`. `delete` answers 409 when `OrderRepository.countByCustomerId(id)` is above 0, which needs the repository from the Orders section.
 - [x] `controller/CustomerController` (`@RequestMapping("/api/customers")`)
-- [ ] `web/CustomerWebController` and the three templates
+- [x] `web/CustomerWebController` and the three templates
 - [x] Postman: a Customers folder
 
 ## Orders
@@ -381,7 +384,7 @@ It gets back 201 with everything filled in:
 | --- | --- | --- |
 | `GET /orders` | `orders/list.html`: order history, newest first, filtered with a customer drop-down (`?customerId=1`) | USER |
 | `GET /orders/{id}` | `orders/details.html`: the items, the total, the status and the buttons below | USER |
-| `GET /orders/new` and `POST /orders` | `orders/new.html`: pick a customer and give a quantity for each product | USER |
+| `GET /orders/new` and `POST /orders` | `orders/new.html`: pick a customer and give a quantity for each product. A customer's page links here with `?customerId=` to pick them already. | USER |
 | `POST /orders/{id}/status` | A button for the next status only, such as "Move to SHIPPED" | ADMIN |
 | `POST /orders/{id}/cancel` | Cancel button, shown while the order is PLACED or PROCESSING | USER |
 | `POST /orders/{id}/delete` | Delete button. The pages don't have to offer it, but the REST API does. | ADMIN |
@@ -391,7 +394,7 @@ The easiest Place Orders form:
 - Back the form with a `CustomerOrder` whose `items` list has one row per AVAILABLE product. Each row has a quantity box that starts at 0 (`th:field="*{items[__${stat.index}__].quantity}"`).
 - The controller drops the rows left at 0 and passes the rest to `OrderService`, which checks everything else.
 - Don't put `@Valid` on this form, since the rows at 0 would fail `@Positive`.
-- The total appears on the details page after placing. Optionally, a few lines of JavaScript can show it while the user types.
+- The total appears on the details page after placing. A few lines of JavaScript also show it while the user types.
 
 ### Tasks
 
@@ -403,7 +406,7 @@ The easiest Place Orders form:
   - for the full list, newest first: `findAll(Sort.by(Sort.Direction.DESC, "orderDate"))`
 - [x] `service/OrderService`: `getAll()`, `getById(id)`, `getByCustomer(customerId)`, `placeOrder(order)`, `updateShippingAddress(id, request)`, `updateStatus(id, request)`, `cancel(id)` and `delete(id)`
 - [x] `controller/OrderController` (`@RequestMapping("/api/orders")`), with `@PatchMapping` for the status and cancel endpoints
-- [ ] `web/OrderWebController` and the three templates
+- [x] `web/OrderWebController` and the three templates
 - [x] `OrderServiceTest`:
   - subtotals and the total are right
   - stock goes down, and a product that reaches 0 becomes OUT_OF_STOCK

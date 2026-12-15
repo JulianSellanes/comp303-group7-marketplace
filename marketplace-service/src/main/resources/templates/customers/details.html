@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head(${customer.firstName + ' ' + customer.lastName})}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<main class="page">
+			<div class="card narrow">
+				<div class="card-title">
+					<h1 th:text="${customer.firstName + ' ' + customer.lastName}">Customer</h1>
+					<div th:if="${isAdmin}">
+						<a class="btn btn-secondary" th:href="@{/customers/{id}/edit(id=${customer.customerId})}">Edit</a>
+						<form class="inline-form" method="post"
+								th:action="@{/customers/{id}/delete(id=${customer.customerId})}"
+								th:onsubmit="|return confirm('Delete customer ${customer.customerId}?')|">
+							<button type="submit" class="btn btn-danger">Delete</button>
+						</form>
+					</div>
+				</div>
+				<div th:replace="~{fragments :: messages}"></div>
+
+				<dl class="details">
+					<dt>Customer ID</dt>
+					<dd th:text="${customer.customerId}"></dd>
+					<dt>Email</dt>
+					<dd th:text="${customer.email}"></dd>
+					<dt>Phone</dt>
+					<dd th:text="${customer.phone}"></dd>
+					<dt>Shipping address</dt>
+					<dd th:text="${customer.shippingAddress}"></dd>
+					<dt>City</dt>
+					<dd th:text="${customer.city}"></dd>
+					<dt>Country</dt>
+					<dd th:text="${#strings.isEmpty(customer.country) ? '-' : customer.country}"></dd>
+				</dl>
+
+				<!-- Order history, newest first -->
+				<h2>Orders</h2>
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>Order</th>
+								<th>Date</th>
+								<th class="number">Total</th>
+								<th>Status</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="o : ${orders}">
+								<td th:text="${o.orderId}"></td>
+								<td th:text="${#temporals.format(o.orderDate, 'yyyy-MM-dd HH:mm')}"></td>
+								<td class="number" th:text="${'$' + #numbers.formatDecimal(o.totalAmount, 1, 'COMMA', 2, 'POINT')}"></td>
+								<td><span class="badge" th:classappend="${'badge-' + o.status}" th:text="${o.status}"></span></td>
+								<td class="actions"><a class="btn btn-small" th:href="@{/orders/{id}(id=${o.orderId})}">View</a></td>
+							</tr>
+							<tr th:if="${orders.isEmpty()}">
+								<td colspan="5" class="empty">This customer has no orders yet.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+
+				<div class="buttons">
+					<a class="btn" th:href="@{/orders/new(customerId=${customer.customerId})}">Place an order</a>
+					<a class="btn btn-secondary" th:href="@{/customers}">Back to customers</a>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>

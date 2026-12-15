@@ -1,0 +1,544 @@
+/*
+ * COMP303-402 Group 7, Final Group Project: Online Marketplace
+ * Julian Sellanes (301494667), Josefina Sellanes (301494647),
+ * Alice Huynh (301341638), Adrian Myers (301214610)
+ * Submission date: <date>
+ */
+
+/* Page background, font and text color */
+body {
+	margin: 0;
+	background-color: #e9eef5;
+	font-family: Arial, Helvetica, sans-serif;
+	color: #2c3345;
+}
+
+/* Navy top bar with the site name, the menu and the signed-in user */
+.site-header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 30px;
+	padding: 15px 30px;
+	background-color: #1f3864;
+}
+
+.brand {
+	color: #ffffff;
+	font-size: 22px;
+	font-weight: bold;
+	text-decoration: none;
+}
+
+.nav-links {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px 20px;
+}
+
+.nav-links a {
+	color: #ffffff;
+	font-size: 15px;
+	text-decoration: none;
+}
+
+.nav-links a:hover {
+	text-decoration: underline;
+}
+
+/* Signed-in user and the Logout button, on the right */
+.user-box {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-left: auto;
+	color: #d3dae6;
+	font-size: 14px;
+}
+
+.btn-logout {
+	padding: 6px 12px;
+	border: 1px solid #ffffff;
+	border-radius: 4px;
+	background-color: transparent;
+	color: #ffffff;
+	font-family: inherit;
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.btn-logout:hover {
+	background-color: #2f5496;
+}
+
+/* Blue block with the title on the Home page */
+.hero {
+	padding: 50px 30px;
+	background-color: #2f5496;
+	color: #ffffff;
+	text-align: center;
+}
+
+.hero h1 {
+	margin: 0 0 12px;
+	font-size: 34px;
+}
+
+.hero p {
+	margin: 0 auto;
+	max-width: 560px;
+	font-size: 18px;
+}
+
+/* The four count cards on the Home page */
+.cards {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 20px;
+	max-width: 1100px;
+	margin: 0 auto;
+}
+
+.count-card {
+	flex: 1;
+	min-width: 200px;
+	padding: 25px 20px;
+	background-color: #ffffff;
+	border: 1px solid #d3dae6;
+	border-radius: 8px;
+	color: #1f3864;
+	text-align: center;
+	text-decoration: none;
+}
+
+.count-card:hover {
+	border-color: #00a2e0;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.count {
+	display: block;
+	font-size: 40px;
+	font-weight: bold;
+}
+
+.count-label {
+	display: block;
+	margin-top: 6px;
+	color: #57647e;
+	font-size: 15px;
+}
+
+/* Space around the content of a page */
+.page {
+	padding: 30px 15px;
+}
+
+/* White card that holds the content of a page */
+.card {
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 30px 40px;
+	box-sizing: border-box;
+	background-color: #ffffff;
+	border: 1px solid #d3dae6;
+	border-radius: 8px;
+	box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Narrower card for forms, details pages and the error page */
+.narrow {
+	max-width: 780px;
+}
+
+/* Title of a card, with its buttons on the right */
+.card-title {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+}
+
+.card h1 {
+	margin: 0;
+	font-size: 26px;
+	color: #1f3864;
+}
+
+/* Section headings inside a card */
+.card h2 {
+	margin: 30px 0 15px;
+	padding-bottom: 6px;
+	border-bottom: 2px solid #00a2e0;
+	font-size: 18px;
+	color: #1f3864;
+}
+
+/* Green box for messages such as "Seller 4 saved." */
+.message {
+	margin: 15px 0 0;
+	padding: 10px 15px;
+	background-color: #e8f6ee;
+	border: 1px solid #2e9e5b;
+	border-radius: 4px;
+	color: #1e6b3c;
+	font-size: 14px;
+}
+
+/* Red box for errors, such as not enough stock */
+.error-box {
+	margin: 15px 0 0;
+	padding: 10px 15px;
+	background-color: #fdecea;
+	border: 1px solid #e74c3c;
+	border-radius: 4px;
+	color: #b03a2e;
+	font-size: 14px;
+}
+
+/* Forms: two fields side by side */
+form.form {
+	margin-top: 20px;
+}
+
+.row {
+	display: flex;
+	gap: 20px;
+}
+
+.field {
+	flex: 1;
+	margin-bottom: 16px;
+}
+
+/* A field that takes half the width on its own */
+.half {
+	max-width: calc(50% - 10px);
+}
+
+label {
+	display: block;
+	margin: 0 0 6px;
+	font-size: 14px;
+	font-weight: bold;
+}
+
+.required {
+	color: #e02020;
+}
+
+/* Small gray text under a field */
+.hint {
+	display: block;
+	margin-top: 4px;
+	font-size: 12px;
+	color: #57647e;
+}
+
+/* The server's validation message under a field */
+.field-error {
+	display: block;
+	margin-top: 4px;
+	font-size: 12px;
+	font-weight: bold;
+	color: #b03a2e;
+}
+
+/* Text boxes, number boxes, drop-downs and the description box */
+input[type="text"],
+input[type="email"],
+input[type="number"],
+input[type="url"],
+select,
+textarea {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 9px 10px;
+	border: 1px solid #b8c2d3;
+	border-radius: 4px;
+	background-color: #ffffff;
+	font-family: inherit;
+	font-size: 14px;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+	border-color: #00a2e0;
+	outline: 2px solid rgba(0, 162, 224, 0.25);
+}
+
+/* Row of buttons under a form or a details page */
+.buttons {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-top: 20px;
+}
+
+/* Buttons, and links that look like buttons */
+.btn {
+	display: inline-block;
+	padding: 10px 18px;
+	border: none;
+	border-radius: 4px;
+	background-color: #00a2e0;
+	color: #ffffff;
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: bold;
+	text-decoration: none;
+	cursor: pointer;
+}
+
+.btn:hover {
+	background-color: #0088bd;
+}
+
+/* Gray button, such as Edit or Back */
+.btn-secondary {
+	background-color: #8c96a8;
+}
+
+.btn-secondary:hover {
+	background-color: #6f7a8e;
+}
+
+/* Red button for Delete and Cancel */
+.btn-danger {
+	background-color: #b03a2e;
+}
+
+.btn-danger:hover {
+	background-color: #8f2e25;
+}
+
+/* Smaller buttons inside tables */
+.btn-small {
+	padding: 5px 10px;
+	font-size: 13px;
+	font-weight: normal;
+}
+
+/* A form that stays on the same line as the buttons next to it */
+.inline-form {
+	display: inline;
+}
+
+/* Search and filter forms above a table: the fields and the button on one line */
+.filter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	gap: 12px;
+	margin: 20px 0 5px;
+}
+
+.filter .field {
+	flex: 0 1 240px;
+	margin-bottom: 0;
+}
+
+/* Tables */
+.table-wrap {
+	overflow-x: auto;
+	margin-top: 15px;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	background-color: #ffffff;
+	font-size: 14px;
+}
+
+th,
+td {
+	padding: 8px 10px;
+	border: 1px solid #d3dae6;
+	text-align: left;
+}
+
+th {
+	background-color: #1f3864;
+	border-color: #1f3864;
+	color: #ffffff;
+}
+
+tbody tr:nth-child(even) {
+	background-color: #f4f7fb;
+}
+
+td a {
+	color: #2f5496;
+}
+
+/* Prices, quantities and totals line up on the right */
+.number {
+	text-align: right;
+}
+
+/* Cell with the View, Edit and Delete buttons */
+.actions {
+	white-space: nowrap;
+}
+
+.actions .btn {
+	margin-right: 4px;
+	color: #ffffff;
+}
+
+/* Row that says a table is empty */
+.empty {
+	color: #57647e;
+	text-align: center;
+}
+
+/* Row with the order total */
+.total-row td {
+	font-weight: bold;
+}
+
+/* Label and value pairs on the details pages */
+.details {
+	display: grid;
+	grid-template-columns: 180px 1fr;
+	gap: 10px 20px;
+	margin: 20px 0 0;
+	font-size: 15px;
+}
+
+.details dt {
+	font-weight: bold;
+	color: #57647e;
+}
+
+.details dd {
+	margin: 0;
+}
+
+/* Small colored labels for the statuses */
+.badge {
+	display: inline-block;
+	padding: 3px 8px;
+	border-radius: 10px;
+	background-color: #eceff3;
+	color: #57647e;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+/* Green: active, available and delivered */
+.badge-ACTIVE,
+.badge-AVAILABLE,
+.badge-DELIVERED {
+	background-color: #e8f6ee;
+	color: #1e6b3c;
+}
+
+/* Blue and purple: orders on their way */
+.badge-PLACED {
+	background-color: #e3ecfa;
+	color: #1f3864;
+}
+
+.badge-PROCESSING {
+	background-color: #efe6fa;
+	color: #5b2a86;
+}
+
+.badge-SHIPPED {
+	background-color: #e0f4fb;
+	color: #006b94;
+}
+
+/* Orange: out of stock */
+.badge-OUT_OF_STOCK {
+	background-color: #fdf1e3;
+	color: #9a5200;
+}
+
+/* Red: cancelled. INACTIVE and DISCONTINUED keep the gray of .badge. */
+.badge-CANCELLED {
+	background-color: #fdecea;
+	color: #b03a2e;
+}
+
+/* Product picture, or a gray box when there is none */
+.product-image {
+	display: block;
+	max-width: 260px;
+	max-height: 260px;
+	margin-top: 20px;
+	border: 1px solid #d3dae6;
+	border-radius: 6px;
+}
+
+.no-image {
+	display: inline-block;
+	margin-top: 20px;
+	padding: 40px 50px;
+	background-color: #eef1f6;
+	border: 1px dashed #b8c2d3;
+	border-radius: 6px;
+	color: #57647e;
+}
+
+/* Quantity boxes on Place Orders */
+input.quantity {
+	width: 90px;
+}
+
+/* Live total under the Place Orders table */
+.total {
+	margin: 15px 0 0;
+	color: #1f3864;
+	font-size: 18px;
+	font-weight: bold;
+	text-align: right;
+}
+
+/* Text under a filter, such as "Choose a seller" */
+.note {
+	margin: 15px 0 0;
+	color: #57647e;
+	font-size: 14px;
+}
+
+.site-footer {
+	padding: 10px 20px 30px;
+	color: #57647e;
+	font-size: 13px;
+	text-align: center;
+}
+
+/* Small screens: one column */
+@media (max-width: 700px) {
+	.row {
+		flex-direction: column;
+		gap: 0;
+	}
+
+	.half {
+		max-width: none;
+	}
+
+	.card {
+		padding: 20px;
+	}
+
+	.details {
+		grid-template-columns: 1fr;
+		gap: 4px;
+	}
+
+	.details dd {
+		margin-bottom: 10px;
+	}
+
+	.user-box {
+		margin-left: 0;
+	}
+}
