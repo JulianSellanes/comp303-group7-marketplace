@@ -1,0 +1,2905 @@
+{
+	"info": {
+		"name": "marketplace-service",
+		"description": "REST API of marketplace-service (Microservice 1) at {{ms1}}, which is http://localhost:8081. Run the whole collection in order: it creates its own sellers, product, customer and orders, checks every rule and status code with them, and deletes them again in the Cleanup folder, so the shared sample data stays as it was. Every request signs in as admin with HTTP Basic, so first type the three passwords into the collection variables. Each request has tests for its status code and its answer. Steps for first-time Postman users are in postman/README.md.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Security",
+			"description": "Checks who may call the REST API: every /api request needs HTTP Basic with role ADMIN or GATEWAY. This folder runs first, so a wrong password in the collection variables shows up straight away.",
+			"item": [
+				{
+					"name": "No credentials (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});",
+									"pm.test(\"Asks for HTTP Basic\", function () {",
+									"    pm.response.to.have.header(\"WWW-Authenticate\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Sends no username or password. Expect 401, with a WWW-Authenticate header asking for HTTP Basic."
+					},
+					"response": []
+				},
+				{
+					"name": "Wrong password (401)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 401\", function () {",
+									"    pm.response.to.have.status(401);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "admin",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "wrong-password",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Signs in as admin with a wrong password. Expect 401."
+					},
+					"response": []
+				},
+				{
+					"name": "Sign in as user (403)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 403\", function () {",
+									"    pm.response.to.have.status(403);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "user",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{userPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Signs in as user, which only has role USER. Expect 403, because the REST API needs ADMIN or GATEWAY. The user account is for the Thymeleaf pages. A 401 here means userPassword is wrong."
+					},
+					"response": []
+				},
+				{
+					"name": "Sign in as gateway (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Returns the sellers\", function () {",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(3);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "gateway",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{gatewayPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Signs in as gateway, the account api-gateway uses. Expect 200 and the sellers. A 401 here means gatewayPassword is wrong."
+					},
+					"response": []
+				},
+				{
+					"name": "Sign in as admin (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Returns the sellers\", function () {",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(3);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Signs in as admin through the collection's Basic Auth, like every other request in this collection. Expect 200 and the sellers. A 401 here means adminPassword is wrong."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Sellers",
+			"description": "Reads the sample sellers, creates two sellers for this run (one ACTIVE, one INACTIVE) and tries each error. Deleting them happens in the Cleanup folder, because the run still needs them.",
+			"item": [
+				{
+					"name": "Get all sellers (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Returns a list with the sample sellers\", function () {",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(3);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers",
+						"description": "Expect 200 and a list with at least the 3 sample sellers."
+					},
+					"response": []
+				},
+				{
+					"name": "Get seller 1 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Seller 1 is Maple Tech\", function () {",
+									"    pm.expect(json.sellerId).to.eql(1);",
+									"    pm.expect(json.businessName).to.eql('Maple Tech');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers/1",
+						"description": "Expect 200 and Maple Tech from the sample data."
+					},
+					"response": []
+				},
+				{
+					"name": "Create a seller (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Gets a new ID, a registration date and ACTIVE\", function () {",
+									"    pm.expect(json.sellerId).to.be.a('number');",
+									"    pm.expect(json.sellerId).to.not.eql(1);",
+									"    pm.expect(json.registrationDate).to.be.a('string');",
+									"    pm.expect(json.status).to.eql('ACTIVE');",
+									"});",
+									"pm.collectionVariables.set(\"sellerId\", json.sellerId);",
+									"pm.collectionVariables.set(\"sellerRegistrationDate\", json.registrationDate);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"sellerId\": 1,\n  \"sellerName\": \"Grace Lee\",\n  \"businessName\": \"Harbour Crafts\",\n  \"email\": \"grace.lee@example.com\",\n  \"phone\": \"902-555-0110\",\n  \"businessAddress\": \"5 Wharf St, Halifax\",\n  \"status\": \"ACTIVE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/sellers",
+						"description": "Expect 201 and the saved seller. The sellerId in the body is ignored: the service gives the next free ID and today as the registration date. The ID is saved in the sellerId variable for the requests after this one."
+					},
+					"response": []
+				},
+				{
+					"name": "Create an INACTIVE seller (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Starts as INACTIVE\", function () {",
+									"    pm.expect(json.status).to.eql('INACTIVE');",
+									"});",
+									"pm.collectionVariables.set(\"inactiveSellerId\", json.sellerId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"sellerName\": \"Ben Moreau\",\n  \"businessName\": \"Old Town Antiques\",\n  \"email\": \"ben.moreau@example.com\",\n  \"phone\": \"418-555-0112\",\n  \"businessAddress\": \"9 Port St, Quebec City\",\n  \"status\": \"INACTIVE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/sellers",
+						"description": "Expect 201. This seller is only used to check that an INACTIVE seller can't get products. Its ID is saved in the inactiveSellerId variable."
+					},
+					"response": []
+				},
+				{
+					"name": "Update the seller (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Keeps the ID and the registration date\", function () {",
+									"    pm.expect(json.sellerId).to.eql(Number(pm.collectionVariables.get(\"sellerId\")));",
+									"    pm.expect(json.registrationDate).to.eql(pm.collectionVariables.get(\"sellerRegistrationDate\"));",
+									"});",
+									"pm.test(\"Has the new phone\", function () {",
+									"    pm.expect(json.phone).to.eql('902-555-0111');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"sellerId\": 999,\n  \"sellerName\": \"Grace Lee\",\n  \"businessName\": \"Harbour Crafts\",\n  \"email\": \"grace.lee@example.com\",\n  \"phone\": \"902-555-0111\",\n  \"businessAddress\": \"5 Wharf St, Halifax\",\n  \"status\": \"ACTIVE\",\n  \"registrationDate\": \"2000-01-01\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/sellers/{{sellerId}}",
+						"description": "Expect 200 with the new phone. The ID in the URL wins over the one in the body, and the registration date stays as it was."
+					},
+					"response": []
+				},
+				{
+					"name": "Get seller 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Answers with the error JSON\", function () {",
+									"    pm.expect(json.status).to.eql(404);",
+									"    pm.expect(json.message).to.eql('Seller 99999 was not found.');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers/99999",
+						"description": "Expect 404 and an error message in JSON."
+					},
+					"response": []
+				},
+				{
+					"name": "Create a seller with bad data (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Lists the broken fields\", function () {",
+									"    pm.expect(json.message).to.eql('Validation failed.');",
+									"    pm.expect(json.errors).to.have.property('sellerName');",
+									"    pm.expect(json.errors).to.have.property('email');",
+									"    pm.expect(json.errors).to.have.property('phone');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"sellerName\": \"\",\n  \"businessName\": \"No Name Shop\",\n  \"email\": \"not-an-email\",\n  \"phone\": \"call me\",\n  \"businessAddress\": \"1 Test St, Toronto\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/sellers",
+						"description": "Expect 400 with one message per broken field: a blank name, a bad email and a bad phone."
+					},
+					"response": []
+				},
+				{
+					"name": "Update seller 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Seller 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"sellerName\": \"Grace Lee\",\n  \"businessName\": \"Harbour Crafts\",\n  \"email\": \"grace.lee@example.com\",\n  \"phone\": \"902-555-0110\",\n  \"businessAddress\": \"5 Wharf St, Halifax\",\n  \"status\": \"ACTIVE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/sellers/99999",
+						"description": "Expect 404, since there is no seller 99999 to update."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Products",
+			"description": "Reads and searches the sample products, creates a product with 2 units for this run's seller, and checks the stock rule and each error.",
+			"item": [
+				{
+					"name": "Get all products (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Returns a list with the sample products\", function () {",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(9);",
+									"});",
+									"pm.collectionVariables.set(\"productCount\", json.length);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products",
+						"description": "Expect 200 and a list with at least the 9 sample products. The count is saved for the search with no parameters."
+					},
+					"response": []
+				},
+				{
+					"name": "Get product 1 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Product 1 is the Wireless Mouse\", function () {",
+									"    pm.expect(json.productName).to.eql('Wireless Mouse');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/1",
+						"description": "Expect 200 and the Wireless Mouse from the sample data."
+					},
+					"response": []
+				},
+				{
+					"name": "Products of seller 1 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Every product belongs to seller 1\", function () {",
+									"    pm.expect(json.length).to.be.above(0);",
+									"    json.forEach(p => pm.expect(p.sellerId).to.eql(1));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/seller/1",
+						"description": "Expect 200 and only products of seller 1."
+					},
+					"response": []
+				},
+				{
+					"name": "Products of seller 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Seller 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/seller/99999",
+						"description": "Expect 404, since seller 99999 does not exist."
+					},
+					"response": []
+				},
+				{
+					"name": "Search by name (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Every name contains \\\"mouse\\\"\", function () {",
+									"    pm.expect(json.length).to.be.above(0);",
+									"    json.forEach(p => pm.expect(p.productName.toLowerCase()).to.include('mouse'));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/search?name=mouse",
+						"description": "Expect 200 and only products whose name contains \"mouse\", ignoring case."
+					},
+					"response": []
+				},
+				{
+					"name": "Search by category (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Every product is Clothing\", function () {",
+									"    pm.expect(json.length).to.be.above(0);",
+									"    json.forEach(p => pm.expect(p.category).to.eql('Clothing'));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/search?category=Clothing",
+						"description": "Expect 200 and only Clothing products. The category must match exactly."
+					},
+					"response": []
+				},
+				{
+					"name": "Search by name and category (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Every product is a Home lamp\", function () {",
+									"    pm.expect(json.length).to.be.above(0);",
+									"    json.forEach(p => { pm.expect(p.productName.toLowerCase()).to.include('lamp'); pm.expect(p.category).to.eql('Home'); });",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/search?name=LAMP&category=Home",
+						"description": "Expect 200 and only Home products whose name contains \"lamp\". The name is in capitals on purpose: case doesn't matter for the name."
+					},
+					"response": []
+				},
+				{
+					"name": "Search with no parameters (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Returns every product\", function () {",
+									"    pm.expect(json.length).to.eql(Number(pm.collectionVariables.get(\"productCount\")));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/search",
+						"description": "Expect 200 and every product, the same count as \"Get all products\"."
+					},
+					"response": []
+				},
+				{
+					"name": "Create a product (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Gets a new ID and starts as AVAILABLE\", function () {",
+									"    pm.expect(json.productId).to.not.eql(1);",
+									"    pm.expect(json.status).to.eql('AVAILABLE');",
+									"    pm.expect(json.sellerId).to.eql(Number(pm.collectionVariables.get(\"sellerId\")));",
+									"});",
+									"pm.collectionVariables.set(\"productId\", json.productId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productId\": 1,\n  \"productName\": \"Handmade Mug\",\n  \"description\": \"Stoneware mug, glazed by hand. Holds 350 ml.\",\n  \"category\": \"Home\",\n  \"price\": 18.5,\n  \"quantityAvailable\": 2,\n  \"sellerId\": {{sellerId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/products",
+						"description": "Expect 201. The productId in the body is ignored, and a product with no status starts as AVAILABLE. Its 2 units are what the orders below use up. The ID is saved in the productId variable."
+					},
+					"response": []
+				},
+				{
+					"name": "Set the product's stock to 0 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"0 units makes it OUT_OF_STOCK\", function () {",
+									"    pm.expect(json.quantityAvailable).to.eql(0);",
+									"    pm.expect(json.status).to.eql('OUT_OF_STOCK');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Handmade Mug\",\n  \"description\": \"Stoneware mug, glazed by hand. Holds 350 ml.\",\n  \"category\": \"Home\",\n  \"price\": 18.5,\n  \"quantityAvailable\": 0,\n  \"sellerId\": {{sellerId}},\n  \"status\": \"AVAILABLE\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/products/{{productId}}",
+						"description": "Expect 200. With 0 units the product becomes OUT_OF_STOCK, even though the body says AVAILABLE."
+					},
+					"response": []
+				},
+				{
+					"name": "Set the product's stock back to 2 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Units in stock make it AVAILABLE\", function () {",
+									"    pm.expect(json.quantityAvailable).to.eql(2);",
+									"    pm.expect(json.status).to.eql('AVAILABLE');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Handmade Mug\",\n  \"description\": \"Stoneware mug, glazed by hand. Holds 350 ml.\",\n  \"category\": \"Home\",\n  \"price\": 18.5,\n  \"quantityAvailable\": 2,\n  \"sellerId\": {{sellerId}},\n  \"status\": \"OUT_OF_STOCK\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/products/{{productId}}",
+						"description": "Expect 200. With units in stock the product is AVAILABLE again, even though the body says OUT_OF_STOCK."
+					},
+					"response": []
+				},
+				{
+					"name": "Create a product for the INACTIVE seller (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"is INACTIVE\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Handmade Mug\",\n  \"description\": \"Stoneware mug, glazed by hand. Holds 350 ml.\",\n  \"category\": \"Home\",\n  \"price\": 18.5,\n  \"quantityAvailable\": 2,\n  \"sellerId\": {{inactiveSellerId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/products",
+						"description": "Expect 409: an INACTIVE seller can't list new products."
+					},
+					"response": []
+				},
+				{
+					"name": "Move the product to the INACTIVE seller (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"is INACTIVE\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Handmade Mug\",\n  \"description\": \"Stoneware mug, glazed by hand. Holds 350 ml.\",\n  \"category\": \"Home\",\n  \"price\": 18.5,\n  \"quantityAvailable\": 2,\n  \"sellerId\": {{inactiveSellerId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/products/{{productId}}",
+						"description": "Expect 409: a product can only move to an ACTIVE seller."
+					},
+					"response": []
+				},
+				{
+					"name": "Create a product for seller 99999 (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Seller 99999 does not exist.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Handmade Mug\",\n  \"description\": \"Stoneware mug, glazed by hand. Holds 350 ml.\",\n  \"category\": \"Home\",\n  \"price\": 18.5,\n  \"quantityAvailable\": 2,\n  \"sellerId\": 99999\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/products",
+						"description": "Expect 400: the body names a seller that doesn't exist."
+					},
+					"response": []
+				},
+				{
+					"name": "Create a product with bad data (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Lists the broken fields\", function () {",
+									"    pm.expect(json.message).to.eql('Validation failed.');",
+									"    ['description', 'category', 'price', 'quantityAvailable', 'imageUrl'].forEach(f => pm.expect(json.errors).to.have.property(f));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Broken Product\",\n  \"description\": \"\",\n  \"category\": \"Food\",\n  \"price\": -5,\n  \"quantityAvailable\": -1,\n  \"imageUrl\": \"ftp://files.example.com/broken.jpg\",\n  \"sellerId\": {{sellerId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/products",
+						"description": "Expect 400 with one message per broken field: blank description, unknown category, negative price and stock, and an image URL that isn't http or https."
+					},
+					"response": []
+				},
+				{
+					"name": "Get product 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Product 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/99999",
+						"description": "Expect 404 and an error message in JSON."
+					},
+					"response": []
+				},
+				{
+					"name": "Update product 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Product 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"productName\": \"Handmade Mug\",\n  \"description\": \"Stoneware mug, glazed by hand. Holds 350 ml.\",\n  \"category\": \"Home\",\n  \"price\": 18.5,\n  \"quantityAvailable\": 2,\n  \"sellerId\": {{sellerId}}\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/products/99999",
+						"description": "Expect 404, since there is no product 99999 to update."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Customers",
+			"description": "Reads the sample customers, creates a customer for this run and tries each error.",
+			"item": [
+				{
+					"name": "Get all customers (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Returns a list with the sample customers\", function () {",
+									"    pm.expect(json).to.be.an('array');",
+									"    pm.expect(json.length).to.be.at.least(4);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/customers",
+						"description": "Expect 200 and a list with at least the 4 sample customers."
+					},
+					"response": []
+				},
+				{
+					"name": "Get customer 1 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Customer 1 is Emma Brown\", function () {",
+									"    pm.expect(json.firstName).to.eql('Emma');",
+									"    pm.expect(json.lastName).to.eql('Brown');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/customers/1",
+						"description": "Expect 200 and Emma Brown from the sample data."
+					},
+					"response": []
+				},
+				{
+					"name": "Create a customer (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Gets a new ID\", function () {",
+									"    pm.expect(json.customerId).to.be.a('number');",
+									"    pm.expect(json.customerId).to.not.eql(1);",
+									"});",
+									"pm.collectionVariables.set(\"customerId\", json.customerId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 1,\n  \"firstName\": \"Mia\",\n  \"lastName\": \"Roberts\",\n  \"email\": \"mia.roberts@example.com\",\n  \"phone\": \"250-555-0210\",\n  \"shippingAddress\": \"77 Cedar Lane\",\n  \"city\": \"Victoria\",\n  \"country\": \"Canada\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/customers",
+						"description": "Expect 201. The customerId in the body is ignored. The ID is saved in the customerId variable for the orders."
+					},
+					"response": []
+				},
+				{
+					"name": "Update the customer (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Keeps the ID and has the new phone\", function () {",
+									"    pm.expect(json.customerId).to.eql(Number(pm.collectionVariables.get(\"customerId\")));",
+									"    pm.expect(json.phone).to.eql('250-555-0211');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Mia\",\n  \"lastName\": \"Roberts\",\n  \"email\": \"mia.roberts@example.com\",\n  \"phone\": \"250-555-0211\",\n  \"shippingAddress\": \"77 Cedar Lane\",\n  \"city\": \"Victoria\",\n  \"country\": \"Canada\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/customers/{{customerId}}",
+						"description": "Expect 200 with the new phone and the same ID."
+					},
+					"response": []
+				},
+				{
+					"name": "Get customer 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Customer 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/customers/99999",
+						"description": "Expect 404 and an error message in JSON."
+					},
+					"response": []
+				},
+				{
+					"name": "Update customer 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Customer 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"Mia\",\n  \"lastName\": \"Roberts\",\n  \"email\": \"mia.roberts@example.com\",\n  \"phone\": \"250-555-0210\",\n  \"shippingAddress\": \"77 Cedar Lane\",\n  \"city\": \"Victoria\",\n  \"country\": \"Canada\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/customers/99999",
+						"description": "Expect 404, since there is no customer 99999 to update."
+					},
+					"response": []
+				},
+				{
+					"name": "Create a customer with bad data (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Lists the broken fields\", function () {",
+									"    pm.expect(json.message).to.eql('Validation failed.');",
+									"    ['firstName', 'email', 'phone', 'city'].forEach(f => pm.expect(json.errors).to.have.property(f));",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"firstName\": \"\",\n  \"lastName\": \"Nobody\",\n  \"email\": \"mia\",\n  \"phone\": \"12\",\n  \"shippingAddress\": \"1 Test St\",\n  \"city\": \"\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/customers",
+						"description": "Expect 400 with one message per broken field: blank first name and city, a bad email and a bad phone."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Orders",
+			"description": "Places an order for this run's product and cancels it, then walks a second order through every status. Every request that a rule refuses is tried on the way.",
+			"item": [
+				{
+					"name": "Get all orders (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Newest first\", function () {",
+									"    pm.expect(json).to.be.an('array');",
+									"    for (let i = 1; i < json.length; i++) { pm.expect(json[i - 1].orderDate >= json[i].orderDate).to.be.true; }",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 200 and every order, newest first."
+					},
+					"response": []
+				},
+				{
+					"name": "Get order 1 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Order 1 has its items\", function () {",
+									"    pm.expect(json.orderId).to.eql(1);",
+									"    pm.expect(json.items).to.be.an('array').that.is.not.empty;",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/orders/1",
+						"description": "Expect 200 and sample order 1 with its items."
+					},
+					"response": []
+				},
+				{
+					"name": "Orders of customer 1 (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Every order belongs to customer 1, newest first\", function () {",
+									"    pm.expect(json.length).to.be.above(0);",
+									"    json.forEach(o => pm.expect(o.customerId).to.eql(1));",
+									"    for (let i = 1; i < json.length; i++) { pm.expect(json[i - 1].orderDate >= json[i].orderDate).to.be.true; }",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/orders/customer/1",
+						"description": "Expect 200 and only orders of customer 1, newest first."
+					},
+					"response": []
+				},
+				{
+					"name": "Orders of customer 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Customer 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/orders/customer/99999",
+						"description": "Expect 404, since customer 99999 does not exist."
+					},
+					"response": []
+				},
+				{
+					"name": "Place an order (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Fills in the item from the product\", function () {",
+									"    pm.expect(json.items[0].productName).to.eql('Handmade Mug');",
+									"    pm.expect(json.items[0].unitPrice).to.eql(18.5);",
+									"    pm.expect(json.items[0].subtotal).to.eql(37);",
+									"});",
+									"pm.test(\"Works out the total and starts as PLACED\", function () {",
+									"    pm.expect(json.totalAmount).to.eql(37);",
+									"    pm.expect(json.status).to.eql('PLACED');",
+									"    pm.expect(json.orderDate).to.be.a('string');",
+									"});",
+									"pm.test(\"Copies the customer's address and city\", function () {",
+									"    pm.expect(json.shippingAddress).to.eql('77 Cedar Lane, Victoria');",
+									"});",
+									"pm.collectionVariables.set(\"firstOrderId\", json.orderId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": {{customerId}},\n  \"shippingAddress\": \"\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"quantity\": 2\n    }\n  ],\n  \"status\": \"DELIVERED\",\n  \"totalAmount\": 1\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 201. The client only sends the customer, the products and the quantities: the service copies the name and price, works out the subtotal and total, sets PLACED and the date, and copies the customer's address because the one in the body is blank. The status and total in the body are ignored. This order takes both units of the new product. Its ID is saved in the firstOrderId variable."
+					},
+					"response": []
+				},
+				{
+					"name": "The product is now OUT_OF_STOCK (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"0 units left and OUT_OF_STOCK\", function () {",
+									"    pm.expect(json.quantityAvailable).to.eql(0);",
+									"    pm.expect(json.status).to.eql('OUT_OF_STOCK');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/{{productId}}",
+						"description": "Expect 200. The order took both units, so the product has 0 left and is OUT_OF_STOCK."
+					},
+					"response": []
+				},
+				{
+					"name": "Order the OUT_OF_STOCK product (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"is OUT_OF_STOCK\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": {{customerId}},\n  \"shippingAddress\": \"\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"quantity\": 1\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 409: only AVAILABLE products can be ordered."
+					},
+					"response": []
+				},
+				{
+					"name": "Order the DISCONTINUED sample product (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"is DISCONTINUED\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": {{customerId}},\n  \"shippingAddress\": \"\",\n  \"items\": [\n    {\n      \"productId\": 9,\n      \"quantity\": 1\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 409: sample product 9 is DISCONTINUED."
+					},
+					"response": []
+				},
+				{
+					"name": "Order more than the stock (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"Not enough stock\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": {{customerId}},\n  \"shippingAddress\": \"\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 100000\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 409: nobody has 100000 Wireless Mice. Nothing is saved, so the stock stays as it was."
+					},
+					"response": []
+				},
+				{
+					"name": "Order for customer 99999 (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Customer 99999 does not exist.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": 99999,\n  \"shippingAddress\": \"\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 400: the body names a customer that doesn't exist."
+					},
+					"response": []
+				},
+				{
+					"name": "Order product 99999 (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Product 99999 does not exist.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": {{customerId}},\n  \"shippingAddress\": \"\",\n  \"items\": [\n    {\n      \"productId\": 99999,\n      \"quantity\": 1\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 400: the body names a product that doesn't exist."
+					},
+					"response": []
+				},
+				{
+					"name": "Order the same product twice (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"is in the order twice\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": {{customerId}},\n  \"shippingAddress\": \"\",\n  \"items\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    },\n    {\n      \"productId\": 1,\n      \"quantity\": 2\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 400: each product can only be in an order once, with the full quantity."
+					},
+					"response": []
+				},
+				{
+					"name": "Order with no items (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Lists the broken field\", function () {",
+									"    pm.expect(json.message).to.eql('Validation failed.');",
+									"    pm.expect(json.errors).to.have.property('items');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": {{customerId}},\n  \"shippingAddress\": \"\",\n  \"items\": []\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 400 with a message for the items field."
+					},
+					"response": []
+				},
+				{
+					"name": "Change the shipping address (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Has the new address\", function () {",
+									"    pm.expect(json.shippingAddress).to.eql('12 Oak St, Victoria');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"shippingAddress\": \"12 Oak St, Victoria\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/{{firstOrderId}}",
+						"description": "Expect 200. The address is the only part of an order that can change, and only while it is PLACED or PROCESSING."
+					},
+					"response": []
+				},
+				{
+					"name": "Skip a step: PLACED to SHIPPED (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"cannot go from PLACED to SHIPPED\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"SHIPPED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/{{firstOrderId}}/status",
+						"description": "Expect 409: the status only moves one step forward at a time."
+					},
+					"response": []
+				},
+				{
+					"name": "Set CANCELLED through the status (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"can't be set to CANCELLED here\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"CANCELLED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/{{firstOrderId}}/status",
+						"description": "Expect 409: cancelling goes through the cancel request, which also puts the stock back."
+					},
+					"response": []
+				},
+				{
+					"name": "Send an unknown status (400)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 400\", function () {",
+									"    pm.response.to.have.status(400);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"LOST\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/{{firstOrderId}}/status",
+						"description": "Expect 400: LOST is not an order status."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete a PLACED order (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"Only CANCELLED or DELIVERED orders can be deleted\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/orders/{{firstOrderId}}",
+						"description": "Expect 409: only CANCELLED or DELIVERED orders can be deleted."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel the order (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"The order is CANCELLED\", function () {",
+									"    pm.expect(json.status).to.eql('CANCELLED');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": "{{ms1}}/api/orders/{{firstOrderId}}/cancel",
+						"description": "Expect 200 and the order as CANCELLED. Its 2 units go back into stock."
+					},
+					"response": []
+				},
+				{
+					"name": "The units are back in stock (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"2 units and AVAILABLE again\", function () {",
+									"    pm.expect(json.quantityAvailable).to.eql(2);",
+									"    pm.expect(json.status).to.eql('AVAILABLE');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/products/{{productId}}",
+						"description": "Expect 200. Cancelling put the 2 units back, so the product is AVAILABLE again."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel it again (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"cannot be cancelled\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": "{{ms1}}/api/orders/{{firstOrderId}}/cancel",
+						"description": "Expect 409: a CANCELLED order can't be cancelled again."
+					},
+					"response": []
+				},
+				{
+					"name": "Place a second order (201)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 201\", function () {",
+									"    pm.response.to.have.status(201);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Keeps the address it was given\", function () {",
+									"    pm.expect(json.shippingAddress).to.eql('5 Birch Rd, Victoria');",
+									"    pm.expect(json.status).to.eql('PLACED');",
+									"});",
+									"pm.collectionVariables.set(\"secondOrderId\", json.orderId);"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customerId\": {{customerId}},\n  \"shippingAddress\": \"5 Birch Rd, Victoria\",\n  \"items\": [\n    {\n      \"productId\": {{productId}},\n      \"quantity\": 1\n    }\n  ]\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders",
+						"description": "Expect 201. This one gives its own address, which is kept. It is walked through every status below, and its ID is saved in the secondOrderId variable."
+					},
+					"response": []
+				},
+				{
+					"name": "Move to PROCESSING (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Is PROCESSING\", function () {",
+									"    pm.expect(json.status).to.eql('PROCESSING');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"PROCESSING\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/{{secondOrderId}}/status",
+						"description": "Expect 200: PLACED to PROCESSING is one step."
+					},
+					"response": []
+				},
+				{
+					"name": "Move to SHIPPED (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Is SHIPPED\", function () {",
+									"    pm.expect(json.status).to.eql('SHIPPED');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"SHIPPED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/{{secondOrderId}}/status",
+						"description": "Expect 200: PROCESSING to SHIPPED is one step."
+					},
+					"response": []
+				},
+				{
+					"name": "Change the address of a SHIPPED order (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"can no longer change\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"shippingAddress\": \"1 Late St, Victoria\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/{{secondOrderId}}",
+						"description": "Expect 409: once an order is SHIPPED, its address can no longer change."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel a SHIPPED order (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"cannot be cancelled\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": "{{ms1}}/api/orders/{{secondOrderId}}/cancel",
+						"description": "Expect 409: only PLACED or PROCESSING orders can be cancelled."
+					},
+					"response": []
+				},
+				{
+					"name": "Move to DELIVERED (200)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 200\", function () {",
+									"    pm.response.to.have.status(200);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Is DELIVERED\", function () {",
+									"    pm.expect(json.status).to.eql('DELIVERED');",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"DELIVERED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/{{secondOrderId}}/status",
+						"description": "Expect 200: SHIPPED to DELIVERED is the last step."
+					},
+					"response": []
+				},
+				{
+					"name": "Move a DELIVERED order back (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"cannot go from DELIVERED to SHIPPED\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"SHIPPED\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/{{secondOrderId}}/status",
+						"description": "Expect 409: the status never goes back."
+					},
+					"response": []
+				},
+				{
+					"name": "Get order 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Order 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/orders/99999",
+						"description": "Expect 404 and an error message in JSON."
+					},
+					"response": []
+				},
+				{
+					"name": "Change the address of order 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Order 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"shippingAddress\": \"12 Oak St, Victoria\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/99999",
+						"description": "Expect 404, since there is no order 99999."
+					},
+					"response": []
+				},
+				{
+					"name": "Change the status of order 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Order 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"status\": \"PROCESSING\"\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": "{{ms1}}/api/orders/99999/status",
+						"description": "Expect 404, since there is no order 99999."
+					},
+					"response": []
+				},
+				{
+					"name": "Cancel order 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Order 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "PATCH",
+						"header": [],
+						"url": "{{ms1}}/api/orders/99999/cancel",
+						"description": "Expect 404, since there is no order 99999."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Cleanup",
+			"description": "Tries the deletes the data does not allow yet (409), then deletes everything this run created, in an order the rules allow.",
+			"item": [
+				{
+					"name": "Delete the customer, who has orders (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"has 2 orders\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/customers/{{customerId}}",
+						"description": "Expect 409: the customer from this run still has 2 orders."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete the seller, who still has a product (409)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 409\", function () {",
+									"    pm.response.to.have.status(409);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.include(\"still has 1 product\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/sellers/{{sellerId}}",
+						"description": "Expect 409: the seller from this run still has the Handmade Mug."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete the cancelled order (204)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/orders/{{firstOrderId}}",
+						"description": "Expect 204: CANCELLED orders can be deleted."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete the delivered order (204)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/orders/{{secondOrderId}}",
+						"description": "Expect 204: DELIVERED orders can be deleted."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete order 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Order 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/orders/99999",
+						"description": "Expect 404, since there is no order 99999."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete the customer (204)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/customers/{{customerId}}",
+						"description": "Expect 204: the customer has no orders left."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete the product (204)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/products/{{productId}}",
+						"description": "Expect 204."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete the seller (204)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/sellers/{{sellerId}}",
+						"description": "Expect 204: the seller has no products left."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete the INACTIVE seller (204)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 204\", function () {",
+									"    pm.response.to.have.status(204);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/sellers/{{inactiveSellerId}}",
+						"description": "Expect 204."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete product 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Product 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/products/99999",
+						"description": "Expect 404, since there is no product 99999."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete customer 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Customer 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/customers/99999",
+						"description": "Expect 404, since there is no customer 99999."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete seller 99999 (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});",
+									"const json = pm.response.json();",
+									"pm.test(\"Explains the error\", function () {",
+									"    pm.expect(json.message).to.eql(\"Seller 99999 was not found.\");",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": "{{ms1}}/api/sellers/99999",
+						"description": "Expect 404, since there is no seller 99999."
+					},
+					"response": []
+				},
+				{
+					"name": "The seller is gone (404)",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"Status is 404\", function () {",
+									"    pm.response.to.have.status(404);",
+									"});"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": "{{ms1}}/api/sellers/{{sellerId}}",
+						"description": "Expect 404: the seller from this run was deleted."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "admin",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{adminPassword}}",
+				"type": "string"
+			}
+		]
+	},
+	"variable": [
+		{
+			"key": "ms1",
+			"value": "http://localhost:8081"
+		},
+		{
+			"key": "adminPassword",
+			"value": ""
+		},
+		{
+			"key": "userPassword",
+			"value": ""
+		},
+		{
+			"key": "gatewayPassword",
+			"value": ""
+		},
+		{
+			"key": "sellerId",
+			"value": ""
+		},
+		{
+			"key": "sellerRegistrationDate",
+			"value": ""
+		},
+		{
+			"key": "inactiveSellerId",
+			"value": ""
+		},
+		{
+			"key": "productCount",
+			"value": ""
+		},
+		{
+			"key": "productId",
+			"value": ""
+		},
+		{
+			"key": "customerId",
+			"value": ""
+		},
+		{
+			"key": "firstOrderId",
+			"value": ""
+		},
+		{
+			"key": "secondOrderId",
+			"value": ""
+		}
+	]
+}

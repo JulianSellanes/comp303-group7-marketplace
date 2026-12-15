@@ -41,23 +41,40 @@ Versions used: Spring Boot 4.1.3, Spring Cloud 2025.1.5, React 19, Vite 7.
    npm install
    ```
 
-## MongoDB connection
+## Environment variables
 
-marketplace-service uses one shared MongoDB Atlas database called `marketplace`. Its `application.properties` only contains `spring.mongodb.uri=${MONGODB_URI}`, so the password never goes into git.
+The MongoDB connection string comes from the required `MONGODB_URI` environment variable. Marketplace-service uses the made-up demo passwords listed below by default. You can override them with `ADMIN_PASSWORD`, `USER_PASSWORD` and `GATEWAY_PASSWORD` in its Eclipse run configuration. Real credentials never go into git.
 
-1. Ask Julian in the group chat for the connection string. Also send them your public IP address so they can add it under **Network Access** in Atlas. Without that, the connection times out.
-2. Run marketplace-service once with **Run As → Spring Boot App**, so Eclipse creates its run configuration.
-3. Go to **Run → Run Configurations…** and select the marketplace-service entry. On the **Environment** tab, click **Add…** and enter Name `MONGODB_URI` and Value the connection string. Then click **Apply**.
-4. If you run `MarketplaceServiceApplicationTests`, add the same variable to its JUnit run configuration. Otherwise the test can't start.
+| Run configuration | Variables |
+| --- | --- |
+| marketplace-service | Required: `MONGODB_URI`; optional overrides: `ADMIN_PASSWORD`, `USER_PASSWORD` and `GATEWAY_PASSWORD` |
+| api-gateway | Optional `GATEWAY_PASSWORD` override, matching marketplace-service's value (default: `gateway123`) |
+| `MarketplaceServiceApplicationTests` (JUnit) | `MONGODB_URI` |
 
-Never paste the real connection string into `application.properties` or any other file in this repo.
+1. Ask Julian in the group chat for the Atlas connection string. Also send your public IP address so it can be added under **Network Access** in Atlas.
+2. Run marketplace-service and api-gateway with **Run As → Spring Boot App** to create their run configurations. Set `MONGODB_URI` for marketplace-service. The demo passwords work by default; if you override them, use matching values for `GATEWAY_PASSWORD` in both services.
+3. In **Run → Run Configurations…**, select marketplace-service. On **Environment**, add the required `MONGODB_URI` and any optional password overrides, then click **Apply**.
+4. For api-gateway, add `GATEWAY_PASSWORD` only if you overrode the marketplace-service gateway password.
+5. If you run `MarketplaceServiceApplicationTests`, add `MONGODB_URI` to its JUnit run configuration. The test uses dummy passwords, so it doesn't need the other three.
+
+Never paste the real connection string or a real password into `application.properties` or any other file in this repo.
+
+### Accounts
+
+marketplace-service has three accounts. These are the default demo passwords; environment variables can override them.
+
+| Account | Roles | What it can do |
+| --- | --- | --- |
+| `admin` | USER and ADMIN | Every page and every action, plus the REST API, which Postman uses |
+| `user` | USER | The pages, without the admin-only actions such as adding sellers and products |
+| `gateway` | GATEWAY | Only the REST API under `/api`, with HTTP Basic. api-gateway signs in with it. |
 
 ## Running everything
 
-Start them in this order:
+Start them in this order, once their run configurations have the environment variables above:
 
 1. **eureka-server**, then open http://localhost:8761 to see the Eureka dashboard.
-2. **marketplace-service**. Its Thymeleaf pages are served at http://localhost:8081.
+2. **marketplace-service**. Its Thymeleaf pages are served at http://localhost:8081, where you sign in with one of the accounts above.
 3. **api-gateway**. Within about 30 seconds, MARKETPLACE-SERVICE and API-GATEWAY appear on the dashboard under "Instances currently registered with Eureka".
 4. **react-client**: in a terminal inside `react-client`, run `npm run dev` and open http://localhost:5173.
 
@@ -78,4 +95,4 @@ These made-up credentials are for the public project demo:
 - admin / admin123: administrator and Postman API account
 - gateway / gateway123: API gateway Basic Auth account
 
-Change the credentials in marketplace-service/src/main/resources/application.properties and update the gateway and Postman settings together if they change.
+Set `ADMIN_PASSWORD`, `USER_PASSWORD` and `GATEWAY_PASSWORD` in the marketplace-service run configuration to override these defaults. Keep the gateway password aligned with api-gateway and Postman.

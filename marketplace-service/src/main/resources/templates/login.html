@@ -1,4 +1,4 @@
 
 <!DOCTYPE html>
-<!-- COMP303-402 Group 7, Final Group Project: Online Marketplace; Julian Sellanes (<student number>), Josefina Sellanes (<student number>), Alice Huynh (<student number>), Adrian Myers (<student number>); Submission date: 2026-12-14 -->
+<!-- COMP303-402 Group 7, Final Group Project: Online Marketplace; Julian Sellanes (301494667), Josefina Sellanes (301494647), Alice Huynh (301341638), Adrian Myers (301214610); Submission date: 2026-12-14 -->
 <html xmlns:th="http://www.thymeleaf.org"><head th:replace="~{fragments :: head('Login')}"></head><body><main class="container narrow"><h1>Marketplace Login</h1><p class="error" th:if="${param.error}">Invalid username or password.</p><p th:if="${param.logout}">You have been logged out.</p><form th:action="@{/login}" method="post"><label>Username<input name="username" required autofocus></label><label>Password<input type="password" name="password" required></label><button>Sign in</button></form></main></body></html>

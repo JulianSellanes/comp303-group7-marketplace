@@ -15,8 +15,9 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [marketpl
 
 ## Setup
 
-- [ ] Add a comment above each property in `application.properties` saying what it does
-- [ ] Extend the comment on `EurekaServerApplication` to explain what `@EnableEurekaServer` turns on
+- [x] Add a comment above each property in `application.properties` saying what it does
+- [x] Extend the comment on `EurekaServerApplication` to explain what `@EnableEurekaServer` turns on
+- [x] `application.properties` sets `eureka.instance.hostname=localhost`, and `eureka.client.service-url.defaultZone` points at the server itself
 
 ## Checks
 
@@ -26,12 +27,13 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [marketpl
 
 ## Optional
 
-- [ ] Self-preservation. With only two services, the dashboard can show a red "EMERGENCY! EUREKA MAY BE INCORRECTLY CLAIMING INSTANCES ARE UP WHEN THEY'RE NOT" banner, and a stopped service can stay listed for a long time. That's Eureka's self-preservation mode, and it's normal. If it gets in the way of the demo, add `eureka.server.enable-self-preservation=false` and `eureka.server.eviction-interval-timer-in-ms=5000`. Stopped services are then removed after a couple of minutes. The dashboard will warn that self-preservation is turned off, which is expected.
+- [x] Self-preservation. With only two services, the dashboard can show a red "EMERGENCY! EUREKA MAY BE INCORRECTLY CLAIMING INSTANCES ARE UP WHEN THEY'RE NOT" banner, and a stopped service can stay listed for a long time. That's Eureka's self-preservation mode, and it's normal. If it gets in the way of the demo, add `eureka.server.enable-self-preservation=false` and `eureka.server.eviction-interval-timer-in-ms=5000`. Stopped services are then removed after a couple of minutes. The dashboard will warn that self-preservation is turned off, which is expected.
 - [ ] Load balancing, as an innovation point. Copy marketplace-service's run configuration, add the program argument `--server.port=8083` on its Arguments tab, and run both. The dashboard shows two MARKETPLACE-SERVICE instances, and api-gateway's load balancer spreads its requests between them.
 
 ## Testing
 
 - [ ] `EurekaServerApplicationTests` (context loads) passes. Right-click it, then Run As → JUnit Test.
+- [ ] `registryEndpointAnswers` in the same class passes: `GET /eureka/apps` answers 200. The test runs on a random port, so it works even while eureka-server is running on 8761.
 
 ## If something goes wrong
 
@@ -40,12 +42,12 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [marketpl
 
 ## Before submission
 
-- [ ] Header at the top of each file in this project, as Instructions.md asks. That's `EurekaServerApplication.java`, `EurekaServerApplicationTests.java` and `application.properties`.
+- [x] Header at the top of each file in this project, as Instructions.md asks. The submission date is still a placeholder and needs filling in. That's `EurekaServerApplication.java`, `EurekaServerApplicationTests.java` and `application.properties`.
   ```java
   /*
    * COMP303-402 Group 7, Final Group Project: Online Marketplace
-   * Julian Sellanes (<student number>), Josefina Sellanes (<student number>),
-   * Alice Huynh (<student number>), Adrian Myers (<student number>)
+   * Julian Sellanes (301494667), Josefina Sellanes (301494647),
+   * Alice Huynh (301341638), Adrian Myers (301214610)
    * Submission date: <date>
    */
   ```
