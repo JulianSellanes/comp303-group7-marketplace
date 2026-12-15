@@ -77,3 +77,36 @@ The run creates its own sellers, product, customer and orders, and the Cleanup f
 3. Click **⋯** next to the collection → **Export**. Keep **Collection v2.1**, click **Export**, and save the file over `postman/marketplace-service.postman_collection.json`.
 4. Open the exported file in a text editor and search it for your passwords. They must not be in it. If one is, empty that variable's **Initial value**, save and export again.
 5. Commit the file.
+
+# Postman: testing api-gateway
+
+[api-gateway.postman_collection.json](api-gateway.postman_collection.json) tests api-gateway on port 8082, the API React uses. It needs no passwords, because api-gateway signs in to marketplace-service by itself.
+
+It runs the same Sellers, Products, Customers, Orders and Cleanup folders as the marketplace-service collection, with the same tests, but through the gateway. When they pass, the gateway has passed every answer and status code on unchanged. Two folders come first:
+
+| Folder | What it does |
+| --- | --- |
+| Gateway | Calls the gateway without credentials (200), checks that the React dev server may call it from the browser (CORS) and that other sites may not (403), and sends two requests the gateway refuses itself (400 and 404). |
+| Dashboard | Checks `GET /api/dashboard`, which only api-gateway has: the counts, the orders per status and the low-stock products. |
+
+## Run it
+
+1. Start **eureka-server**, **marketplace-service** and **api-gateway**, in that order. api-gateway needs `GATEWAY_PASSWORD` in its run configuration (see the root [README](../README.md)).
+2. Open http://localhost:8761 and wait until both MARKETPLACE-SERVICE and API-GATEWAY are listed. That takes up to 30 seconds.
+3. Import `postman/api-gateway.postman_collection.json`, the same way as in "2. Import the collection" above.
+4. Run the whole collection, the same way as in "4. Run every request at once" above. There are no passwords to type in first.
+
+`{{gateway}}` in the URLs is `http://localhost:8082`.
+
+## If something fails
+
+- **Every request answers 503** "marketplace-service is not available". marketplace-service isn't running, or hasn't registered with Eureka yet. Wait 30 seconds and run again.
+- **Every request answers 502** "api-gateway could not sign in to marketplace-service". `GATEWAY_PASSWORD` in api-gateway's run configuration isn't the same as in marketplace-service's.
+- **"Could not send request" or ECONNREFUSED.** api-gateway isn't running, or not on port 8082.
+
+## Checks to do by hand
+
+These change what's running, so they aren't in the collection:
+
+1. Stop marketplace-service. Send any request: it answers 503 with the JSON message, and api-gateway keeps running. Start marketplace-service again, and once it's back on the Eureka dashboard, requests work again.
+2. Change `GATEWAY_PASSWORD` in api-gateway's run configuration to a wrong value and restart api-gateway. Requests answer 502. Change it back afterwards.

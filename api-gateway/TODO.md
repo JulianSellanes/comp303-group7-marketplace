@@ -63,7 +63,7 @@ Same endpoints as [Sellers in marketplace-service](../marketplace-service/TODO.m
 - [ ] `SellerControllerTest`: `@WebFluxTest(SellerController.class)` with `@MockitoBean SellerClient` and `WebTestClient`. `@WebFluxTest` picks up `GatewayExceptionHandler` by itself. Test that:
   - a valid POST gives 201
   - a 404 `WebClientResponseException` from the client reaches the caller as 404, with the same JSON
-- [ ] Postman: a Sellers folder
+- [x] Postman: a Sellers folder
 
 ## Products
 
@@ -73,7 +73,7 @@ Same endpoints as [Products in marketplace-service](../marketplace-service/TODO.
 - [x] `client/ProductClient`: `getAll()`, `getById(id)`, `getBySeller(sellerId)`, `search(name, category)`, `create(product)`, `update(id, product)` and `delete(id)`. `search` passes on only the parameters it got, with `queryParamIfPresent` in the `uri(...)` builder.
 - [x] `controller/ProductController` (`@RequestMapping("/api/products")`): the five CRUD endpoints, plus GET `/seller/{sellerId}` and GET `/search?name=&category=`
 - [ ] `ProductControllerTest`
-- [ ] Postman: a Products folder, including the searches
+- [x] Postman: a Products folder, including the searches
 
 ## Customers
 
@@ -83,7 +83,7 @@ Same endpoints as [Customers in marketplace-service](../marketplace-service/TODO
 - [x] `client/CustomerClient`: `getAll()`, `getById(id)`, `create(customer)`, `update(id, customer)` and `delete(id)`
 - [x] `controller/CustomerController` (`@RequestMapping("/api/customers")`): GET the list, GET `/{id}`, POST, PUT `/{id}` and DELETE `/{id}`
 - [ ] `CustomerControllerTest`
-- [ ] Postman: a Customers folder
+- [x] Postman: a Customers folder
 
 ## Orders
 
@@ -97,7 +97,7 @@ Same endpoints as [Orders in marketplace-service](../marketplace-service/TODO.md
   - PATCH `/{id}/status` and PATCH `/{id}/cancel`
   - DELETE `/{id}`
 - [ ] `OrderControllerTest`: a 409 from marketplace-service (not enough stock) reaches the caller as 409, with the same message
-- [ ] Postman: an Orders folder
+- [x] Postman: an Orders folder
 
 ## Dashboard (only in the gateway)
 
@@ -137,14 +137,14 @@ Instructions.md lets Microservice 2 use MongoDB for extra data, such as an acces
 ## Testing
 
 - [x] In `ApiGatewayApplicationTests`, use `@SpringBootTest(properties = "eureka.client.enabled=false")` so the test doesn't try to reach Eureka
-- [ ] Postman collection `postman/api-gateway.postman_collection.json` at the repo root:
+- [x] Postman collection `postman/api-gateway.postman_collection.json` at the repo root:
   - one folder per entity, plus the dashboard
   - every request against a `gateway` variable set to `http://localhost:8082`, with no credentials
   - Import the latest file before adding requests. Afterwards, export it back over the file (Collection v2.1).
 
 ## Before submission
 
-- [ ] Header at the top of every file you wrote: Java classes and `application.properties`.
+- [x] Header at the top of every file you wrote: Java classes and `application.properties`.
   ```java
   /*
    * COMP303-402 Group 7, Final Group Project: Online Marketplace
@@ -154,5 +154,5 @@ Instructions.md lets Microservice 2 use MongoDB for extra data, such as an acces
    */
   ```
   In `application.properties`, start each line with `#`.
-- [ ] Each method has a comment saying what it does
-- [ ] The Postman collection is up to date
+- [x] Each method has a comment saying what it does
+- [x] The Postman collection is up to date
