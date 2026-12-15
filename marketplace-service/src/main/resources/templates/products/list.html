@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head('Products')}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<main class="page">
+			<div class="card">
+				<div class="card-title">
+					<h1>Manage Products</h1>
+					<a class="btn" th:if="${isAdmin}" th:href="@{/products/new}">Add a product</a>
+				</div>
+				<div th:replace="~{fragments :: messages}"></div>
+
+				<!-- Search by part of the name, by category, or both. GET, so the URL can be bookmarked. -->
+				<form class="filter" th:action="@{/products}" method="get">
+					<div class="field">
+						<label for="name">Name</label>
+						<input type="text" id="name" name="name" th:value="${searchName}" placeholder="ex: mouse">
+					</div>
+					<div class="field">
+						<label for="category">Category</label>
+						<select id="category" name="category">
+							<option value="">All categories</option>
+							<option th:each="c : ${categories}" th:value="${c}" th:text="${c}"
+									th:selected="${c == searchCategory}"></option>
+						</select>
+					</div>
+					<button type="submit" class="btn">Search</button>
+					<a class="btn btn-secondary" th:href="@{/products}">Clear</a>
+				</form>
+
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Product</th>
+								<th>Category</th>
+								<th class="number">Price</th>
+								<th class="number">Stock</th>
+								<th>Seller</th>
+								<th>Status</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="p : ${products}">
+								<td th:text="${p.productId}"></td>
+								<td th:text="${p.productName}"></td>
+								<td th:text="${p.category}"></td>
+								<td class="number" th:text="${'$' + #numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}"></td>
+								<td class="number" th:text="${p.quantityAvailable}"></td>
+								<td th:text="${sellerNames[p.sellerId]}"></td>
+								<td><span class="badge" th:classappend="${'badge-' + p.status}" th:text="${p.status}"></span></td>
+								<td class="actions">
+									<a class="btn btn-small" th:href="@{/products/{id}(id=${p.productId})}">View</a>
+									<a class="btn btn-small btn-secondary" th:if="${isAdmin}"
+											th:href="@{/products/{id}/edit(id=${p.productId})}">Edit</a>
+									<form class="inline-form" th:if="${isAdmin}" method="post"
+											th:action="@{/products/{id}/delete(id=${p.productId})}"
+											th:onsubmit="|return confirm('Delete product ${p.productId}?')|">
+										<button type="submit" class="btn btn-small btn-danger">Delete</button>
+									</form>
+								</td>
+							</tr>
+							<tr th:if="${products.isEmpty()}">
+								<td colspan="8" class="empty">No products match.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>

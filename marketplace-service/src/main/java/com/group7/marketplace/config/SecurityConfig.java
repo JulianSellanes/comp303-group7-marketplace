@@ -11,6 +11,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
@@ -21,6 +22,9 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import org.springframework.security.web.server.util.matcher.ServerWebExchangeMatchers;
+import org.springframework.web.server.ResponseStatusException;
+
+import reactor.core.publisher.Mono;
 
 /** Spring Security: three accounts, HTTP Basic for the REST API and a login form for the pages. */
 @Configuration
@@ -68,7 +72,7 @@ public class SecurityConfig {
 				.build();
 	}
 
-	/** The pages: login form, logout and CSRF, with the rules from the Pages tables in TODO.md. */
+	/** The pages: login form, logout, CSRF and a 403 error page, with the rules from the Pages tables in TODO.md. */
 	@Bean
 	@Order(2)
 	public SecurityWebFilterChain webSecurity(ServerHttpSecurity http) {
@@ -85,6 +89,10 @@ public class SecurityConfig {
 				.formLogin(Customizer.withDefaults())
 				.logout(Customizer.withDefaults())
 				.csrf(Customizer.withDefaults())
+				// A signed-in account without the role gets Boot's error page (error/error.html) with 403.
+				// The handler needs neither the request nor the error, so both parameters are unnamed (_).
+				.exceptionHandling(handling -> handling.accessDeniedHandler(
+						(_, _) -> Mono.error(new ResponseStatusException(HttpStatus.FORBIDDEN))))
 				.build();
 	}
 }

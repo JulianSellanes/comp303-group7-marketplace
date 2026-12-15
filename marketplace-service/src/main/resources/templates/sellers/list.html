@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head('Sellers')}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<main class="page">
+			<div class="card">
+				<div class="card-title">
+					<h1>Manage Sellers</h1>
+					<a class="btn" th:if="${isAdmin}" th:href="@{/sellers/new}">Add a seller</a>
+				</div>
+				<div th:replace="~{fragments :: messages}"></div>
+
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Seller</th>
+								<th>Business</th>
+								<th>Email</th>
+								<th>Phone</th>
+								<th>Status</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="s : ${sellers}">
+								<td th:text="${s.sellerId}"></td>
+								<td th:text="${s.sellerName}"></td>
+								<td th:text="${s.businessName}"></td>
+								<td th:text="${s.email}"></td>
+								<td th:text="${s.phone}"></td>
+								<td><span class="badge" th:classappend="${'badge-' + s.status}" th:text="${s.status}"></span></td>
+								<td class="actions">
+									<a class="btn btn-small" th:href="@{/sellers/{id}(id=${s.sellerId})}">View</a>
+									<a class="btn btn-small btn-secondary" th:if="${isAdmin}"
+											th:href="@{/sellers/{id}/edit(id=${s.sellerId})}">Edit</a>
+									<form class="inline-form" th:if="${isAdmin}" method="post"
+											th:action="@{/sellers/{id}/delete(id=${s.sellerId})}"
+											th:onsubmit="|return confirm('Delete seller ${s.sellerId}?')|">
+										<button type="submit" class="btn btn-small btn-danger">Delete</button>
+									</form>
+								</td>
+							</tr>
+							<tr th:if="${sellers.isEmpty()}">
+								<td colspan="7" class="empty">There are no sellers yet.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>
