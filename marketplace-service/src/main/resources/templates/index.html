@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head('Home')}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<section class="hero">
+			<h1>Group 7 Marketplace</h1>
+			<p>Manage the sellers, the products they list, the customers and their orders.</p>
+		</section>
+
+		<!-- One card per collection, with its count, linking to its page -->
+		<main class="page">
+			<div class="cards">
+				<a class="count-card" th:href="@{/sellers}">
+					<span class="count" th:text="${sellerCount}">0</span>
+					<span class="count-label">Sellers</span>
+				</a>
+				<a class="count-card" th:href="@{/products}">
+					<span class="count" th:text="${productCount}">0</span>
+					<span class="count-label">Products</span>
+				</a>
+				<a class="count-card" th:href="@{/customers}">
+					<span class="count" th:text="${customerCount}">0</span>
+					<span class="count-label">Customers</span>
+				</a>
+				<a class="count-card" th:href="@{/orders}">
+					<span class="count" th:text="${orderCount}">0</span>
+					<span class="count-label">Orders</span>
+				</a>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>

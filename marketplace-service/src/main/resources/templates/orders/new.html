@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head('Place Orders')}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<main class="page">
+			<div class="card">
+				<h1>Place Orders</h1>
+				<div th:replace="~{fragments :: messages}"></div>
+
+				<!-- One row per AVAILABLE product. The rows left at 0 aren't ordered. -->
+				<form class="form" th:action="@{/orders}" th:object="${order}" method="post" novalidate>
+					<div class="row">
+						<div class="field">
+							<label for="customerId">Customer <span class="required">*</span></label>
+							<select th:field="*{customerId}">
+								<option value="">Choose a customer</option>
+								<option th:each="c : ${customerNames}" th:value="${c.key}" th:text="${c.value}"></option>
+							</select>
+						</div>
+						<div class="field">
+							<label for="shippingAddress">Shipping address</label>
+							<input type="text" th:field="*{shippingAddress}" placeholder="ex: 100 Main St, Toronto">
+							<span class="hint">Leave it empty to use the customer's address.</span>
+						</div>
+					</div>
+
+					<div class="table-wrap">
+						<table>
+							<thead>
+								<tr>
+									<th>Product</th>
+									<th>Category</th>
+									<th class="number">Price</th>
+									<th class="number">Units left</th>
+									<th>Quantity</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr th:each="p, stat : ${products}">
+									<td th:text="${p.productName}"></td>
+									<td th:text="${p.category}"></td>
+									<td class="number" th:text="${'$' + #numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}"></td>
+									<td class="number" th:text="${p.quantityAvailable}"></td>
+									<td>
+										<input type="hidden" th:field="*{items[__${stat.index}__].productId}">
+										<input type="number" min="0" step="1" class="quantity"
+												th:field="*{items[__${stat.index}__].quantity}" th:data-price="${p.price}">
+									</td>
+								</tr>
+								<tr th:if="${products.isEmpty()}">
+									<td colspan="5" class="empty">No product is available right now.</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<p class="total">Total: <span id="total">$0.00</span></p>
+
+					<div class="buttons">
+						<button type="submit" class="btn">Place Order</button>
+						<a class="btn btn-secondary" th:href="@{/orders}">Back to Order History</a>
+					</div>
+				</form>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+
+		<!-- Live total: price × quantity for every row, added up while the user types.
+			The total that gets saved still comes from OrderService. -->
+		<script>
+			const quantityBoxes = document.querySelectorAll('input.quantity');
+
+			function showTotal() {
+				let total = 0;
+				quantityBoxes.forEach(box => total += Number(box.dataset.price) * (Number(box.value) || 0));
+				document.getElementById('total').textContent =
+						total.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+			}
+
+			quantityBoxes.forEach(box => box.addEventListener('input', showTotal));
+			showTotal();
+		</script>
+	</body>
+</html>

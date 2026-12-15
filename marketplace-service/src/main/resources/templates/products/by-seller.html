@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head('Products by Seller')}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<main class="page">
+			<div class="card">
+				<h1>View Products by Seller</h1>
+				<div th:replace="~{fragments :: messages}"></div>
+
+				<!-- GET, so the page for one seller can be bookmarked, such as /products/by-seller?sellerId=2 -->
+				<form class="filter" th:action="@{/products/by-seller}" method="get">
+					<div class="field">
+						<label for="sellerId">Seller</label>
+						<select id="sellerId" name="sellerId">
+							<option value="">Choose a seller</option>
+							<option th:each="s : ${sellers}" th:value="${s.sellerId}" th:text="${s.businessName}"
+									th:selected="${s.sellerId == sellerId}"></option>
+						</select>
+					</div>
+					<button type="submit" class="btn">Show products</button>
+				</form>
+
+				<p class="note" th:if="${sellerId == null}">Choose a seller to see their products.</p>
+
+				<div class="table-wrap" th:if="${sellerId != null}">
+					<table>
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Product</th>
+								<th>Category</th>
+								<th class="number">Price</th>
+								<th class="number">Stock</th>
+								<th>Status</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="p : ${products}">
+								<td th:text="${p.productId}"></td>
+								<td th:text="${p.productName}"></td>
+								<td th:text="${p.category}"></td>
+								<td class="number" th:text="${'$' + #numbers.formatDecimal(p.price, 1, 'COMMA', 2, 'POINT')}"></td>
+								<td class="number" th:text="${p.quantityAvailable}"></td>
+								<td><span class="badge" th:classappend="${'badge-' + p.status}" th:text="${p.status}"></span></td>
+								<td class="actions"><a class="btn btn-small" th:href="@{/products/{id}(id=${p.productId})}">View</a></td>
+							</tr>
+							<tr th:if="${products.isEmpty()}">
+								<td colspan="7" class="empty">This seller has no products.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>

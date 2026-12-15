@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<!-- The pieces every page includes with th:replace -->
+
+	<!-- The <head>: the page title and the stylesheet -->
+	<head th:fragment="head(title)">
+		<meta charset="UTF-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title th:text="${title} + ' | Group 7 Marketplace'">Group 7 Marketplace</title>
+		<link rel="stylesheet" th:href="@{/css/style.css}">
+	</head>
+	<body>
+		<!-- Top bar: the site name, the seven menu items and the signed-in user -->
+		<header class="site-header" th:fragment="navbar">
+			<a class="brand" th:href="@{/}">Group 7 Marketplace</a>
+			<nav class="nav-links">
+				<a th:href="@{/}">Home</a>
+				<a th:href="@{/sellers}">Manage Sellers</a>
+				<a th:href="@{/products}">Manage Products</a>
+				<a th:href="@{/products/by-seller}">View Products by Seller</a>
+				<a th:href="@{/customers}">Customer Profiles</a>
+				<a th:href="@{/orders/new}">Place Orders</a>
+				<a th:href="@{/orders}">Order History</a>
+			</nav>
+			<!-- Not shown on the error page, which SecurityModelAdvice doesn't reach -->
+			<div class="user-box" th:if="${username != null}">
+				<span th:text="'Signed in as ' + ${username}">Signed in</span>
+				<!-- A form, not a link, so the logout carries the CSRF token -->
+				<form class="inline-form" th:action="@{/logout}" method="post">
+					<button type="submit" class="btn-logout">Logout</button>
+				</form>
+			</div>
+		</header>
+
+		<!-- Green box for ?message=, red box for ?error= or for an error the controller added.
+			In WebFlux a missing URL parameter is an empty list, not null, so the check is #lists.isEmpty. -->
+		<div th:fragment="messages">
+			<p class="message" th:if="${!#lists.isEmpty(param.message)}" th:text="${param.message[0]}"></p>
+			<p class="error-box" th:if="${!#lists.isEmpty(param.error)}" th:text="${param.error[0]}"></p>
+			<p class="error-box" th:if="${error != null}" th:text="${error}"></p>
+		</div>
+
+		<footer class="site-footer" th:fragment="footer">COMP303-402 Group 7, Online Marketplace</footer>
+	</body>
+</html>

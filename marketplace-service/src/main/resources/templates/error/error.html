@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head('Error')}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<!-- Spring Boot shows this page for the errors a page doesn't handle itself. Its model has status and error. -->
+		<main class="page">
+			<div class="card narrow">
+				<h1 th:text="${status} + ' ' + ${error}">Error</h1>
+				<p th:if="${status == 403}">This page is for the admin account.</p>
+				<p th:if="${status == 404}">This page doesn't exist.</p>
+				<p th:if="${status == 400}">This URL isn't valid, for example a letter where an ID should be.</p>
+				<p th:if="${status >= 500}">Something went wrong. Try again, or go back to Home.</p>
+				<div class="buttons">
+					<a class="btn" th:href="@{/}">Back to Home</a>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>
