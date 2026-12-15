@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head('Customers')}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<main class="page">
+			<div class="card">
+				<div class="card-title">
+					<h1>Customer Profiles</h1>
+					<a class="btn" th:href="@{/customers/new}">Register a customer</a>
+				</div>
+				<div th:replace="~{fragments :: messages}"></div>
+
+				<div class="table-wrap">
+					<table>
+						<thead>
+							<tr>
+								<th>ID</th>
+								<th>Name</th>
+								<th>Email</th>
+								<th>Phone</th>
+								<th>City</th>
+								<th></th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr th:each="c : ${customers}">
+								<td th:text="${c.customerId}"></td>
+								<td th:text="${c.firstName + ' ' + c.lastName}"></td>
+								<td th:text="${c.email}"></td>
+								<td th:text="${c.phone}"></td>
+								<td th:text="${c.city}"></td>
+								<td class="actions">
+									<a class="btn btn-small" th:href="@{/customers/{id}(id=${c.customerId})}">View</a>
+									<a class="btn btn-small btn-secondary" th:if="${isAdmin}"
+											th:href="@{/customers/{id}/edit(id=${c.customerId})}">Edit</a>
+								</td>
+							</tr>
+							<tr th:if="${customers.isEmpty()}">
+								<td colspan="6" class="empty">There are no customers yet.</td>
+							</tr>
+						</tbody>
+					</table>
+				</div>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>

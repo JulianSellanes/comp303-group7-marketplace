@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<!--
+	COMP303-402 Group 7, Final Group Project: Online Marketplace
+	Julian Sellanes (301494667), Josefina Sellanes (301494647),
+	Alice Huynh (301341638), Adrian Myers (301214610)
+	Submission date: <date>
+-->
+<html xmlns:th="http://www.thymeleaf.org">
+	<head th:replace="~{fragments :: head(${seller.sellerId == null ? 'Add a seller' : 'Edit seller ' + seller.sellerId})}"></head>
+	<body>
+		<header th:replace="~{fragments :: navbar}"></header>
+
+		<main class="page">
+			<div class="card narrow">
+				<h1 th:text="${seller.sellerId == null ? 'Add a seller' : 'Edit seller ' + seller.sellerId}">Seller</h1>
+				<div th:replace="~{fragments :: messages}"></div>
+
+				<!-- Adding posts to /sellers and editing to /sellers/{id}. novalidate leaves every check to the server. -->
+				<form class="form" th:object="${seller}" method="post" novalidate
+						th:action="${seller.sellerId == null} ? @{/sellers} : @{/sellers/{id}(id=${seller.sellerId})}">
+					<div class="row">
+						<div class="field">
+							<label for="sellerName">Seller name <span class="required">*</span></label>
+							<input type="text" th:field="*{sellerName}" placeholder="ex: Sofia Martin">
+							<span class="field-error" th:if="${#fields.hasErrors('sellerName')}" th:errors="*{sellerName}"></span>
+						</div>
+						<div class="field">
+							<label for="businessName">Business name <span class="required">*</span></label>
+							<input type="text" th:field="*{businessName}" placeholder="ex: Maple Tech">
+							<span class="field-error" th:if="${#fields.hasErrors('businessName')}" th:errors="*{businessName}"></span>
+						</div>
+					</div>
+					<div class="row">
+						<div class="field">
+							<label for="email">Email <span class="required">*</span></label>
+							<input type="email" th:field="*{email}" placeholder="ex: seller@example.com">
+							<span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+						</div>
+						<div class="field">
+							<label for="phone">Phone <span class="required">*</span></label>
+							<input type="text" th:field="*{phone}" placeholder="ex: 416-555-0101">
+							<span class="hint">7 to 20 characters: digits, spaces, +, -, ( and )</span>
+							<span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+						</div>
+					</div>
+					<div class="field">
+						<label for="businessAddress">Business address <span class="required">*</span></label>
+						<input type="text" th:field="*{businessAddress}" placeholder="ex: 15 Market St, Toronto">
+						<span class="field-error" th:if="${#fields.hasErrors('businessAddress')}" th:errors="*{businessAddress}"></span>
+					</div>
+					<div class="field half">
+						<label for="status">Status <span class="required">*</span></label>
+						<select th:field="*{status}">
+							<option value="ACTIVE">ACTIVE</option>
+							<option value="INACTIVE">INACTIVE</option>
+						</select>
+						<span class="hint">INACTIVE sellers can't get new products</span>
+						<span class="field-error" th:if="${#fields.hasErrors('status')}" th:errors="*{status}"></span>
+					</div>
+
+					<div class="buttons">
+						<button type="submit" class="btn">Save seller</button>
+						<a class="btn btn-secondary"
+								th:href="${seller.sellerId == null} ? @{/sellers} : @{/sellers/{id}(id=${seller.sellerId})}">Back</a>
+					</div>
+				</form>
+			</div>
+		</main>
+
+		<footer th:replace="~{fragments :: footer}"></footer>
+	</body>
+</html>
