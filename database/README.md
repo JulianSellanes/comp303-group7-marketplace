@@ -5,7 +5,7 @@ The "MongoDB Database" deliverable: the four collections of the group's `marketp
 | File | Collection | Documents |
 | --- | --- | --- |
 | `sellers.json` | `sellers` | 3 sellers. Prairie Books is INACTIVE. |
-| `products.json` | `products` | 9 products in all six categories. The headphones are OUT_OF_STOCK, and the Java book is DISCONTINUED. |
+| `products.json` | `products` | 9 products in all six categories, each with an image URL. The headphones are OUT_OF_STOCK, and the Java book is DISCONTINUED. |
 | `customers.json` | `customers` | 4 customers. Lucas Garcia has no orders and no country. |
 | `orders.json` | `orders` | 5 orders, one in each status, each with its items inside it |
 
