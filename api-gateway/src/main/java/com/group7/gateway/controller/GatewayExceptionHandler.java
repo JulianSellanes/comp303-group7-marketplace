@@ -42,6 +42,7 @@ public class GatewayExceptionHandler {
 			return error(502, "api-gateway could not sign in to marketplace-service.");
 		}
 		if(status == 503) {
+			log.warn("marketplace-service call returned 503: {}", ex.getMessage());
 			return error(503, UNAVAILABLE);
 		}
 		if(ex.getStatusCode().is5xxServerError()) {
@@ -55,6 +56,7 @@ public class GatewayExceptionHandler {
 	// maerketplace-service never answered (stopped, or the connection failed)
 	@ExceptionHandler(WebClientRequestException.class)
 		public ResponseEntity<?> handleNoAnswer(WebClientRequestException ex){
+			log.warn("Could not reach marketplace-service: {}", ex.getMessage(), ex);
 			return error(503, UNAVAILABLE);
 		}
 	
