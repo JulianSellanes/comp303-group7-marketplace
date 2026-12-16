@@ -21,9 +21,9 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [marketpl
 
 ## Checks
 
-- [ ] Start eureka-server first. http://localhost:8761 shows the dashboard.
-- [ ] Start marketplace-service and api-gateway. Within about 30 seconds, both are listed under "Instances currently registered with Eureka" with status UP.
-- [ ] api-gateway reaches marketplace-service by its Eureka name. Its WebClient uses `http://marketplace-service`, never `localhost:8081` (see the [api-gateway guide](../api-gateway/TODO.md)).
+- [x] Start eureka-server first. http://localhost:8761 shows the dashboard.
+- [x] Start marketplace-service and api-gateway. Within about 30 seconds, both are listed under "Instances currently registered with Eureka" with status UP.
+- [x] api-gateway reaches marketplace-service by its Eureka name. Its WebClient uses `http://marketplace-service`, never `localhost:8081` (see the [api-gateway guide](../api-gateway/TODO.md)).
 
 ## Optional
 
@@ -32,8 +32,8 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [marketpl
 
 ## Testing
 
-- [ ] `EurekaServerApplicationTests` (context loads) passes. Right-click it, then Run As → JUnit Test.
-- [ ] `registryEndpointAnswers` in the same class passes: `GET /eureka/apps` answers 200. The test runs on a random port, so it works even while eureka-server is running on 8761.
+- [x] `EurekaServerApplicationTests` (context loads) passes. Right-click it, then Run As → JUnit Test.
+- [x] `registryEndpointAnswers` in the same class passes: `GET /eureka/apps` answers 200. The test runs on a random port, so it works even while eureka-server is running on 8761.
 
 ## If something goes wrong
 
@@ -42,7 +42,7 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [marketpl
 
 ## Before submission
 
-- [x] Header at the top of each file in this project, as Instructions.md asks. The submission date is still a placeholder and needs filling in. That's `EurekaServerApplication.java`, `EurekaServerApplicationTests.java` and `application.properties`.
+- [x] Header at the top of each file in this project, as Instructions.md asks. That's `EurekaServerApplication.java`, `EurekaServerApplicationTests.java` and `application.properties`.
   ```java
   /*
    * COMP303-402 Group 7, Final Group Project: Online Marketplace
