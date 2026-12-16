@@ -1,0 +1,43 @@
+[{
+  "_id": 1,
+  "firstName": "Emma",
+  "lastName": "Brown",
+  "email": "emma.brown@example.com",
+  "phone": "416-555-0201",
+  "shippingAddress": "100 Main St",
+  "city": "Toronto",
+  "country": "Canada",
+  "_class": "com.group7.marketplace.model.Customer"
+},
+{
+  "_id": 3,
+  "firstName": "Olivia",
+  "lastName": "Taylor",
+  "email": "olivia.taylor@example.com",
+  "phone": "613-555-0203",
+  "shippingAddress": "8 River Rd",
+  "city": "Ottawa",
+  "country": "Canada",
+  "_class": "com.group7.marketplace.model.Customer"
+},
+{
+  "_id": 4,
+  "firstName": "Lucas",
+  "lastName": "Garcia",
+  "email": "lucas.garcia@example.com",
+  "phone": "905-555-0204",
+  "shippingAddress": "42 Lakeview Dr",
+  "city": "Mississauga",
+  "_class": "com.group7.marketplace.model.Customer"
+},
+{
+  "_id": 2,
+  "firstName": "Noah",
+  "lastName": "Wilson",
+  "email": "noah.wilson@example.com",
+  "phone": "514-555-0202",
+  "shippingAddress": "25 Maple Ave",
+  "city": "Montreal",
+  "country": "Canada",
+  "_class": "com.group7.marketplace.model.Customer"
+}]

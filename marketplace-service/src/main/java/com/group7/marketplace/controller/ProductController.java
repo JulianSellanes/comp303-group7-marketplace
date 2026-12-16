@@ -2,7 +2,7 @@
  * COMP303-402 Group 7, Final Group Project: Online Marketplace
  * Julian Sellanes (301494667), Josefina Sellanes (301494647),
  * Alice Huynh (301341638), Adrian Myers (301214610)
- * Submission date: <date>
+ * Submission date: 12/15/2026
  */
 package com.group7.marketplace.controller;
 
@@ -66,7 +66,7 @@ public class ProductController {
 		return productService.create(product);
 	}
 
-	/** PUT /api/products/{id}: replaces a product's data. 200, 400, 404, or 409 for an INACTIVE seller. */
+	/** PUT /api/products/{id}: replaces a product's data. 200, 400, 404, or 409 when it moves to an INACTIVE seller. */
 	@PutMapping("/{id}")
 	public Mono<Product> update(@PathVariable("id") Integer id, @Valid @RequestBody Product product) {
 		return productService.update(id, product);
