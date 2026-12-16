@@ -1,0 +1,99 @@
+[{
+  "_id": 1,
+  "productName": "Wireless Mouse",
+  "description": "Compact wireless mouse with a USB receiver and a long battery life.",
+  "category": "Electronics",
+  "price": 24.99,
+  "quantityAvailable": 40,
+  "sellerId": 1,
+  "status": "AVAILABLE",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 3,
+  "productName": "Noise-Cancelling Headphones",
+  "description": "Over-ear Bluetooth headphones with noise cancelling and a 30-hour battery.",
+  "category": "Electronics",
+  "price": 129.99,
+  "quantityAvailable": 0,
+  "sellerId": 1,
+  "status": "OUT_OF_STOCK",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 5,
+  "productName": "Desk Lamp",
+  "description": "LED desk lamp with three brightness levels and an adjustable arm.",
+  "category": "Home",
+  "price": 45,
+  "quantityAvailable": 20,
+  "sellerId": 1,
+  "status": "AVAILABLE",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 4,
+  "productName": "Wool Sweater",
+  "description": "Warm crew-neck sweater made of merino wool.",
+  "category": "Clothing",
+  "price": 59,
+  "quantityAvailable": 15,
+  "sellerId": 2,
+  "status": "AVAILABLE",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 2,
+  "productName": "USB-C Charger",
+  "description": "65 W USB-C wall charger for laptops, tablets and phones.",
+  "category": "Electronics",
+  "price": 34.5,
+  "quantityAvailable": 25,
+  "sellerId": 1,
+  "status": "AVAILABLE",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 8,
+  "productName": "Building Blocks Set",
+  "description": "Set of 500 colourful building blocks for ages 6 and up.",
+  "category": "Toys",
+  "price": 39.99,
+  "quantityAvailable": 10,
+  "sellerId": 2,
+  "status": "AVAILABLE",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 9,
+  "productName": "Java Programming Book",
+  "description": "Beginner's guide to Java, from variables to classes.",
+  "category": "Books",
+  "price": 49.95,
+  "quantityAvailable": 12,
+  "sellerId": 3,
+  "status": "DISCONTINUED",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 6,
+  "productName": "Rain Jacket",
+  "description": "Light waterproof jacket with a hood that packs into its own pocket.",
+  "category": "Clothing",
+  "price": 89.99,
+  "quantityAvailable": 8,
+  "sellerId": 2,
+  "status": "AVAILABLE",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 7,
+  "productName": "Yoga Mat",
+  "description": "Non-slip 6 mm yoga mat with a carrying strap.",
+  "category": "Sports",
+  "price": 29.99,
+  "quantityAvailable": 30,
+  "sellerId": 2,
+  "status": "AVAILABLE",
+  "_class": "com.group7.marketplace.model.Product"
+}]
