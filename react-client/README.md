@@ -21,7 +21,12 @@ Open it as `localhost`, not `127.0.0.1`, since api-gateway only accepts calls fr
 | `/products` | Product cards, with a name and category search and an "Available only" box |
 | `/products/:id` | One product, its seller, and a form for its stock and status |
 | `/products/new` and `/products/:id/edit` | Add or edit a product |
-| `/customers`, `/orders/new` and `/orders` | Customers, Place Order and Orders, coming in Part 2 |
+| `/customers` | A table of customers, with View, Edit and Delete |
+| `/customers/:id` | One customer, their orders, and a link to place an order for them |
+| `/customers/new` and `/customers/:id/edit` | Register or edit a customer |
+| `/orders` | A table of orders, newest first, with a customer drop-down |
+| `/orders/new` | Place an order: a customer, product rows, and a total that updates as you type |
+| `/orders/:id` | One order, its items, and the buttons its status allows |
 
 Any other URL shows a "Page not found" page.
 
