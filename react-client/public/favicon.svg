@@ -1,0 +1,16 @@
+<!--
+  COMP303-402 Group 7, Final Group Project: Online Marketplace
+  Julian Sellanes (301494667), Josefina Sellanes (301494647),
+  Alice Huynh (301341638), Adrian Myers (301214610)
+  Submission date: 12/15/2026
+-->
+<!-- The tab icon: a navy shopping bag -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <!-- The handle. Its ends go behind the bag. -->
+  <path d="M11 15V9a5 5 0 0 1 10 0v6" fill="none" stroke="#1f3864" stroke-width="2.5" stroke-linecap="round" />
+  <!-- The bag -->
+  <rect x="5" y="11" width="22" height="18" rx="3" fill="#1f3864" />
+  <!-- Where the handle goes in -->
+  <circle cx="11" cy="15" r="1.6" fill="#00a2e0" />
+  <circle cx="21" cy="15" r="1.6" fill="#00a2e0" />
+</svg>

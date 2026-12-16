@@ -1,34 +1,66 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+/*
+ * COMP303-402 Group 7, Final Group Project: Online Marketplace
+ * Julian Sellanes (301494667), Josefina Sellanes (301494647),
+ * Alice Huynh (301341638), Adrian Myers (301214610)
+ * Submission date: 12/15/2026
+ */
+
+import { useEffect } from 'react'
+import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
+import NavBar from './components/NavBar.jsx'
+import ComingSoon from './pages/ComingSoon.jsx'
+import Dashboard from './pages/Dashboard.jsx'
+import NotFound from './pages/NotFound.jsx'
+import ProductDetails from './pages/products/ProductDetails.jsx'
+import ProductForm from './pages/products/ProductForm.jsx'
+import ProductList from './pages/products/ProductList.jsx'
+import SellerDetails from './pages/sellers/SellerDetails.jsx'
+import SellerForm from './pages/sellers/SellerForm.jsx'
+import SellerList from './pages/sellers/SellerList.jsx'
 import './App.css'
 
-function App() {
-  const [count, setCount] = useState(0)
+// The page that matches the URL. Every visit opens a fresh page at the top, as on a normal website.
+function Pages() {
+  const location = useLocation()
 
+  // Scrolls back to the top whenever another page opens
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [location.key])
+
+  // Each visit has its own key, so React builds the page anew and a form never keeps the last page's values
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
+    <Routes key={location.key}>
+      <Route path="/" element={<Dashboard />} />
+
+      <Route path="/sellers" element={<SellerList />} />
+      <Route path="/sellers/new" element={<SellerForm />} />
+      <Route path="/sellers/:id" element={<SellerDetails />} />
+      <Route path="/sellers/:id/edit" element={<SellerForm />} />
+
+      <Route path="/products" element={<ProductList />} />
+      <Route path="/products/new" element={<ProductForm />} />
+      <Route path="/products/:id" element={<ProductDetails />} />
+      <Route path="/products/:id/edit" element={<ProductForm />} />
+
+      {/* Part 2's pages */}
+      <Route path="/customers/*" element={<ComingSoon title="Customers" />} />
+      <Route path="/orders/new" element={<ComingSoon title="Place Order" />} />
+      <Route path="/orders/*" element={<ComingSoon title="Orders" />} />
+
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  )
+}
+
+// The whole app: the top bar, the current page and the footer
+function App() {
+  return (
+    <BrowserRouter>
+      <NavBar />
+      <Pages />
+      <footer className="site-footer">COMP303-402 Group 7, Online Marketplace</footer>
+    </BrowserRouter>
   )
 }
 
