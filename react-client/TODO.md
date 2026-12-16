@@ -111,21 +111,21 @@ These pages use `GET` and `POST /orders`, `GET`, `PUT` and `DELETE /orders/{id}`
 
 JUnit and Postman don't cover React, so check each page by hand with all three backends running:
 
-- [ ] Every list, details page and form works for all four entities
-- [ ] A field error, such as a bad email or a negative price, shows next to its field
-- [ ] Each 409 shows the server's message. Try each of these:
+- [x] Every list, details page and form works for all four entities
+- [x] A field error, such as a bad email or a negative price, shows next to its field
+- [x] Each 409 shows the server's message. Try each of these:
   - delete a seller who has products
   - order more than the stock
   - skip a status
   - cancel a shipped order
-- [ ] With api-gateway stopped, pages show "Cannot reach api-gateway on port 8082." instead of going blank
-- [ ] With marketplace-service stopped, pages show the gateway's 503 message
-- [ ] No errors in the browser console (F12)
+- [x] With api-gateway stopped, pages show "Cannot reach api-gateway on port 8082." instead of going blank
+- [x] With marketplace-service stopped, pages show the gateway's 503 message
+- [x] No errors in the browser console (F12)
 - [x] `npm run lint` passes
 
 ## Before submission
 
-- [ ] Header at the top of every file you wrote: `.jsx`, `.js` and `.css` files.
+- [x] Header at the top of every file you wrote: `.jsx`, `.js` and `.css` files.
   ```js
   /*
    * COMP303-402 Group 7, Final Group Project: Online Marketplace
@@ -135,5 +135,5 @@ JUnit and Postman don't cover React, so check each page by hand with all three b
    */
   ```
   In `index.html`, write it as `<!-- ... -->` right after `<!doctype html>`.
-- [ ] Each component and function has a comment saying what it does
+- [x] Each component and function has a comment saying what it does
 - [ ] Leave `node_modules` and `dist` out of the submission. GitHub's Download ZIP already does, since both are in `.gitignore`.

@@ -52,6 +52,7 @@ function Pages() {
       <Route path="/customers/new" element={<CustomerForm />} />
       <Route path="/customers/:id" element={<CustomerDetails />} />
       <Route path="/customers/:id/edit" element={<CustomerForm />} />
+
       <Route path="/orders" element={<OrderList />} />
       <Route path="/orders/new" element={<PlaceOrder />} />
       <Route path="/orders/:id" element={<OrderDetails />} />
