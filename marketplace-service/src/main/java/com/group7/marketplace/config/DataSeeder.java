@@ -78,28 +78,37 @@ public class DataSeeder implements CommandLineRunner {
 						"310 Prairie Way, Calgary", LocalDate.of(2026, 8, 20), SellerStatus.INACTIVE));
 	}
 
-	/** Builds the nine sample products, including one OUT_OF_STOCK and one DISCONTINUED. */
+	/** Builds the nine sample products and their images, including one OUT_OF_STOCK and one DISCONTINUED. */
 	private List<Product> sampleProducts() {
 		return List.of(
 				product(1, "Wireless Mouse", "Compact wireless mouse with a USB receiver and a long battery life.",
-						"Electronics", 24.99, 40, 1, ProductStatus.AVAILABLE),
+						"Electronics", 24.99, 40, 1, ProductStatus.AVAILABLE,
+						"https://imgs.search.brave.com/UTk1157B1NN_kt-9aQjaGM6DyqNsWL72_N60FMGnYfo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9weXhp/cy5ueW1hZy5jb20v/djEvaW1ncy80NWMv/MWRkL2VkOGRiZGI0/NTIyNzQ5YWM3YWEz/Yzc4ODFjZDE0OWQy/OTYucnNxdWFyZS53/NjAwLmpwZw"),
 				product(2, "USB-C Charger", "65 W USB-C wall charger for laptops, tablets and phones.",
-						"Electronics", 34.50, 25, 1, ProductStatus.AVAILABLE),
+						"Electronics", 34.50, 25, 1, ProductStatus.AVAILABLE,
+						"https://imgs.search.brave.com/mUI0VU6XH2oIfh-L4-sy7etuW_GAVB56TJmmApyHOkY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9waXNj/ZXMuYmJ5c3RhdGlj/LmNvbS9pbWFnZTIv/QmVzdEJ1eV9VUy9p/bWFnZXMvcHJvZHVj/dHMvMWNjY2M0ZTct/YzAyZi00MDhiLWFj/NWQtYWRjYzM5ZTVk/ZGRmLmpwZw"),
 				product(3, "Noise-Cancelling Headphones",
 						"Over-ear Bluetooth headphones with noise cancelling and a 30-hour battery.", "Electronics",
-						129.99, 0, 1, ProductStatus.OUT_OF_STOCK),
+						129.99, 0, 1, ProductStatus.OUT_OF_STOCK,
+						"https://imgs.search.brave.com/xXyAbpuorXecO6soPlxx4zk5pKPKqsg1nh2gxtMiRXA/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pNS53/YWxtYXJ0aW1hZ2Vz/LmNvbS9zZW8vQm9z/ZS1RdWlldENvbWZv/cnQtSGVhZHBob25l/cy1Ob2lzZS1DYW5j/ZWxsaW5nLU92ZXIt/RWFyLVdpcmVsZXNz/LUJsdWV0b290aC1I/ZWFkcGhvbmVzLUJs/YWNrXzNhNjA2ZTI2/LWRlMDItNDA2OS1i/ODliLWI3ZmE2YTM5/Y2U5YS4xZmEzMjdk/ZjYzMGZiOWM5Nzk3/NWVlN2YxYmI1ZDcy/ZS5qcGVnP29kbkhl/aWdodD01NzYmb2Ru/V2lkdGg9NTc2Jm9k/bkJnPUZGRkZGRg"),
 				product(4, "Wool Sweater", "Warm crew-neck sweater made of merino wool.",
-						"Clothing", 59.00, 15, 2, ProductStatus.AVAILABLE),
+						"Clothing", 59.00, 15, 2, ProductStatus.AVAILABLE,
+						"https://imgs.search.brave.com/qxLt8hnUSQt57J2CXi5V9J4OggYveCFwQrvw1nJWSAM/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZS5obS5jb20vYXNz/ZXRzL2htL2EzL2E1/L2EzYTVkM2MyY2Zh/NzQ3MjFmMmUyYzQ1/NWVjZDM0MDFhYjk4/MDIxZDguanBn"),
 				product(5, "Desk Lamp", "LED desk lamp with three brightness levels and an adjustable arm.",
-						"Home", 45.00, 20, 1, ProductStatus.AVAILABLE),
+						"Home", 45.00, 20, 1, ProductStatus.AVAILABLE,
+						"https://imgs.search.brave.com/hVDhuQu6LpmF6n6UTpbBVnMUBuNmRF_AjdCC-Skkdvg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/bGFtcHNleHBvLmNv/bS9jZG4vc2hvcC9m/aWxlcy82MTM4MDhf/ZDk2NzdiZmQtMWUy/Yi00NTNhLWE4MTYt/ZTQ4MmY3Mjk0MjY0/XzUxMng1MTIuanBn/P3Y9MTc5MTUyOTg2/NQ"),
 				product(6, "Rain Jacket", "Light waterproof jacket with a hood that packs into its own pocket.",
-						"Clothing", 89.99, 8, 2, ProductStatus.AVAILABLE),
+						"Clothing", 89.99, 8, 2, ProductStatus.AVAILABLE,
+						"https://imgs.search.brave.com/-m8cksm782v4t-6_FosvolZhDvV6hYcojmhyi9akbpU/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tLm1l/ZGlhLWFtYXpvbi5j/b20vaW1hZ2VzL0kv/NzFtMFR0MXlNWkwu/anBn"),
 				product(7, "Yoga Mat", "Non-slip 6 mm yoga mat with a carrying strap.",
-						"Sports", 29.99, 30, 2, ProductStatus.AVAILABLE),
+						"Sports", 29.99, 30, 2, ProductStatus.AVAILABLE,
+						"https://imgs.search.brave.com/HJJsrMqQ96pFg9JV97tYEJc19_gjzuoupHLbiYrAeks/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly95b2xv/aGF5b2dhLmNvbS9j/ZG4vc2hvcC9maWxl/cy9BdXJhLUNvcmst/WW9nYS1NYXQuanBn/P3Y9MTY5NTkxMTQx/MyZ3aWR0aD0yMDAw"),
 				product(8, "Building Blocks Set", "Set of 500 colourful building blocks for ages 6 and up.",
-						"Toys", 39.99, 10, 2, ProductStatus.AVAILABLE),
+						"Toys", 39.99, 10, 2, ProductStatus.AVAILABLE,
+						"https://imgs.search.brave.com/cl3y11hUoRslfvDhrqV0u7sbocKMfAT5ir4m80HaZmQ/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/YmVsbGFsdW5hdG95/cy5jb20vY2RuL3No/b3AvZmlsZXMvY29s/b3JlZC1idWlsZGlu/Zy1ibG9ja3MtODVw/Yy1zZXQtMjAxMDky/MTAwMS0xX2VmNGJk/YjI0LWUzM2MtNDRi/OC05NzYwLWMzODcw/NDQyMDgxNS5qcGc_/dj0xNzY4NDM2NzI3/JndpZHRoPTEwODA"),
 				product(9, "Java Programming Book", "Beginner's guide to Java, from variables to classes.",
-						"Books", 49.95, 12, 3, ProductStatus.DISCONTINUED));
+						"Books", 49.95, 12, 3, ProductStatus.DISCONTINUED,
+						"https://imgs.search.brave.com/EcyThAW20RRsPxLwsyUCLLhZL3ZXJruQ7i78ZlbpVFg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c2hvcGlmeS5jb20v/cy9maWxlcy8xLzA2/NzQvNTQzMy83MjY1/L2ZpbGVzLzk3ODEz/OTQyODkyNDBfcDAu/anBnP3Y9MTc2NTI2/NjM1NyZ3aWR0aD00/MjImaGVpZ2h0PTUz/MCZjcm9wPWNlbnRl/cg"));
 	}
 
 	/** Builds the four sample customers. Lucas Garcia has no orders and no country. */
@@ -145,7 +154,7 @@ public class DataSeeder implements CommandLineRunner {
 
 	/** Builds one sample product. */
 	private Product product(Integer id, String productName, String description, String category, Double price,
-			Integer quantityAvailable, Integer sellerId, ProductStatus status) {
+			Integer quantityAvailable, Integer sellerId, ProductStatus status, String imageUrl) {
 		Product product = new Product();
 		product.setProductId(id);
 		product.setProductName(productName);
@@ -153,6 +162,7 @@ public class DataSeeder implements CommandLineRunner {
 		product.setCategory(category);
 		product.setPrice(price);
 		product.setQuantityAvailable(quantityAvailable);
+		product.setImageUrl(imageUrl);
 		product.setSellerId(sellerId);
 		product.setStatus(status);
 		return product;

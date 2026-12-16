@@ -5,6 +5,7 @@
   "category": "Electronics",
   "price": 24.99,
   "quantityAvailable": 40,
+  "imageUrl": "https://imgs.search.brave.com/UTk1157B1NN_kt-9aQjaGM6DyqNsWL72_N60FMGnYfo/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9weXhp/cy5ueW1hZy5jb20v/djEvaW1ncy80NWMv/MWRkL2VkOGRiZGI0/NTIyNzQ5YWM3YWEz/Yzc4ODFjZDE0OWQy/OTYucnNxdWFyZS53/NjAwLmpwZw",
   "sellerId": 1,
   "status": "AVAILABLE",
   "_class": "com.group7.marketplace.model.Product"
@@ -16,19 +17,9 @@
   "category": "Electronics",
   "price": 129.99,
   "quantityAvailable": 0,
+  "imageUrl": "https://imgs.search.brave.com/xXyAbpuorXecO6soPlxx4zk5pKPKqsg1nh2gxtMiRXA/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pNS53/YWxtYXJ0aW1hZ2Vz/LmNvbS9zZW8vQm9z/ZS1RdWlldENvbWZv/cnQtSGVhZHBob25l/cy1Ob2lzZS1DYW5j/ZWxsaW5nLU92ZXIt/RWFyLVdpcmVsZXNz/LUJsdWV0b290aC1I/ZWFkcGhvbmVzLUJs/YWNrXzNhNjA2ZTI2/LWRlMDItNDA2OS1i/ODliLWI3ZmE2YTM5/Y2U5YS4xZmEzMjdk/ZjYzMGZiOWM5Nzk3/NWVlN2YxYmI1ZDcy/ZS5qcGVnP29kbkhl/aWdodD01NzYmb2Ru/V2lkdGg9NTc2Jm9k/bkJnPUZGRkZGRg",
   "sellerId": 1,
   "status": "OUT_OF_STOCK",
-  "_class": "com.group7.marketplace.model.Product"
-},
-{
-  "_id": 5,
-  "productName": "Desk Lamp",
-  "description": "LED desk lamp with three brightness levels and an adjustable arm.",
-  "category": "Home",
-  "price": 45,
-  "quantityAvailable": 20,
-  "sellerId": 1,
-  "status": "AVAILABLE",
   "_class": "com.group7.marketplace.model.Product"
 },
 {
@@ -38,7 +29,20 @@
   "category": "Clothing",
   "price": 59,
   "quantityAvailable": 15,
+  "imageUrl": "https://imgs.search.brave.com/qxLt8hnUSQt57J2CXi5V9J4OggYveCFwQrvw1nJWSAM/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9pbWFn/ZS5obS5jb20vYXNz/ZXRzL2htL2EzL2E1/L2EzYTVkM2MyY2Zh/NzQ3MjFmMmUyYzQ1/NWVjZDM0MDFhYjk4/MDIxZDguanBn",
   "sellerId": 2,
+  "status": "AVAILABLE",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 5,
+  "productName": "Desk Lamp",
+  "description": "LED desk lamp with three brightness levels and an adjustable arm.",
+  "category": "Home",
+  "price": 45,
+  "quantityAvailable": 20,
+  "imageUrl": "https://imgs.search.brave.com/hVDhuQu6LpmF6n6UTpbBVnMUBuNmRF_AjdCC-Skkdvg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/bGFtcHNleHBvLmNv/bS9jZG4vc2hvcC9m/aWxlcy82MTM4MDhf/ZDk2NzdiZmQtMWUy/Yi00NTNhLWE4MTYt/ZTQ4MmY3Mjk0MjY0/XzUxMng1MTIuanBn/P3Y9MTc5MTUyOTg2/NQ",
+  "sellerId": 1,
   "status": "AVAILABLE",
   "_class": "com.group7.marketplace.model.Product"
 },
@@ -49,18 +53,8 @@
   "category": "Electronics",
   "price": 34.5,
   "quantityAvailable": 25,
+  "imageUrl": "https://imgs.search.brave.com/mUI0VU6XH2oIfh-L4-sy7etuW_GAVB56TJmmApyHOkY/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9waXNj/ZXMuYmJ5c3RhdGlj/LmNvbS9pbWFnZTIv/QmVzdEJ1eV9VUy9p/bWFnZXMvcHJvZHVj/dHMvMWNjY2M0ZTct/YzAyZi00MDhiLWFj/NWQtYWRjYzM5ZTVk/ZGRmLmpwZw",
   "sellerId": 1,
-  "status": "AVAILABLE",
-  "_class": "com.group7.marketplace.model.Product"
-},
-{
-  "_id": 8,
-  "productName": "Building Blocks Set",
-  "description": "Set of 500 colourful building blocks for ages 6 and up.",
-  "category": "Toys",
-  "price": 39.99,
-  "quantityAvailable": 10,
-  "sellerId": 2,
   "status": "AVAILABLE",
   "_class": "com.group7.marketplace.model.Product"
 },
@@ -71,17 +65,19 @@
   "category": "Books",
   "price": 49.95,
   "quantityAvailable": 12,
+  "imageUrl": "https://imgs.search.brave.com/EcyThAW20RRsPxLwsyUCLLhZL3ZXJruQ7i78ZlbpVFg/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9jZG4u/c2hvcGlmeS5jb20v/cy9maWxlcy8xLzA2/NzQvNTQzMy83MjY1/L2ZpbGVzLzk3ODEz/OTQyODkyNDBfcDAu/anBnP3Y9MTc2NTI2/NjM1NyZ3aWR0aD00/MjImaGVpZ2h0PTUz/MCZjcm9wPWNlbnRl/cg",
   "sellerId": 3,
   "status": "DISCONTINUED",
   "_class": "com.group7.marketplace.model.Product"
 },
 {
-  "_id": 6,
-  "productName": "Rain Jacket",
-  "description": "Light waterproof jacket with a hood that packs into its own pocket.",
-  "category": "Clothing",
-  "price": 89.99,
-  "quantityAvailable": 8,
+  "_id": 8,
+  "productName": "Building Blocks Set",
+  "description": "Set of 500 colourful building blocks for ages 6 and up.",
+  "category": "Toys",
+  "price": 39.99,
+  "quantityAvailable": 10,
+  "imageUrl": "https://imgs.search.brave.com/cl3y11hUoRslfvDhrqV0u7sbocKMfAT5ir4m80HaZmQ/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly93d3cu/YmVsbGFsdW5hdG95/cy5jb20vY2RuL3No/b3AvZmlsZXMvY29s/b3JlZC1idWlsZGlu/Zy1ibG9ja3MtODVw/Yy1zZXQtMjAxMDky/MTAwMS0xX2VmNGJk/YjI0LWUzM2MtNDRi/OC05NzYwLWMzODcw/NDQyMDgxNS5qcGc_/dj0xNzY4NDM2NzI3/JndpZHRoPTEwODA",
   "sellerId": 2,
   "status": "AVAILABLE",
   "_class": "com.group7.marketplace.model.Product"
@@ -93,6 +89,19 @@
   "category": "Sports",
   "price": 29.99,
   "quantityAvailable": 30,
+  "imageUrl": "https://imgs.search.brave.com/HJJsrMqQ96pFg9JV97tYEJc19_gjzuoupHLbiYrAeks/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly95b2xv/aGF5b2dhLmNvbS9j/ZG4vc2hvcC9maWxl/cy9BdXJhLUNvcmst/WW9nYS1NYXQuanBn/P3Y9MTY5NTkxMTQx/MyZ3aWR0aD0yMDAw",
+  "sellerId": 2,
+  "status": "AVAILABLE",
+  "_class": "com.group7.marketplace.model.Product"
+},
+{
+  "_id": 6,
+  "productName": "Rain Jacket",
+  "description": "Light waterproof jacket with a hood that packs into its own pocket.",
+  "category": "Clothing",
+  "price": 89.99,
+  "quantityAvailable": 8,
+  "imageUrl": "https://imgs.search.brave.com/-m8cksm782v4t-6_FosvolZhDvV6hYcojmhyi9akbpU/rs:fit:860:0:0:0/g:ce/aHR0cHM6Ly9tLm1l/ZGlhLWFtYXpvbi5j/b20vaW1hZ2VzL0kv/NzFtMFR0MXlNWkwu/anBn",
   "sellerId": 2,
   "status": "AVAILABLE",
   "_class": "com.group7.marketplace.model.Product"
