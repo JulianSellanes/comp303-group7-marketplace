@@ -60,7 +60,7 @@ Same endpoints as [Sellers in marketplace-service](../marketplace-service/TODO.m
 - [x] `model/Seller`
 - [x] `client/SellerClient`: `getAll()`, `getById(id)`, `create(seller)`, `update(id, seller)` and `delete(id)`, each calling the matching `/api/sellers` endpoint
 - [x] `controller/SellerController` (`@RequestMapping("/api/sellers")`): GET the list, GET `/{id}`, POST, PUT `/{id}` and DELETE `/{id}`
-- [ ] `SellerControllerTest`: `@WebFluxTest(SellerController.class)` with `@MockitoBean SellerClient` and `WebTestClient`. `@WebFluxTest` picks up `GatewayExceptionHandler` by itself. Test that:
+- [x] `SellerControllerTest`: `@WebFluxTest(SellerController.class)` with `@MockitoBean SellerClient` and `WebTestClient`. `@WebFluxTest` picks up `GatewayExceptionHandler` by itself. Test that:
   - a valid POST gives 201
   - a 404 `WebClientResponseException` from the client reaches the caller as 404, with the same JSON
 - [x] Postman: a Sellers folder
@@ -72,7 +72,7 @@ Same endpoints as [Products in marketplace-service](../marketplace-service/TODO.
 - [x] `model/Product`
 - [x] `client/ProductClient`: `getAll()`, `getById(id)`, `getBySeller(sellerId)`, `search(name, category)`, `create(product)`, `update(id, product)` and `delete(id)`. `search` passes on only the parameters it got, with `queryParamIfPresent` in the `uri(...)` builder.
 - [x] `controller/ProductController` (`@RequestMapping("/api/products")`): the five CRUD endpoints, plus GET `/seller/{sellerId}` and GET `/search?name=&category=`
-- [ ] `ProductControllerTest`
+- [x] `ProductControllerTest`
 - [x] Postman: a Products folder, including the searches
 
 ## Customers
@@ -82,7 +82,7 @@ Same endpoints as [Customers in marketplace-service](../marketplace-service/TODO
 - [x] `model/Customer`
 - [x] `client/CustomerClient`: `getAll()`, `getById(id)`, `create(customer)`, `update(id, customer)` and `delete(id)`
 - [x] `controller/CustomerController` (`@RequestMapping("/api/customers")`): GET the list, GET `/{id}`, POST, PUT `/{id}` and DELETE `/{id}`
-- [ ] `CustomerControllerTest`
+- [x] `CustomerControllerTest`
 - [x] Postman: a Customers folder
 
 ## Orders
@@ -96,7 +96,7 @@ Same endpoints as [Orders in marketplace-service](../marketplace-service/TODO.md
   - POST, and PUT `/{id}`
   - PATCH `/{id}/status` and PATCH `/{id}/cancel`
   - DELETE `/{id}`
-- [ ] `OrderControllerTest`: a 409 from marketplace-service (not enough stock) reaches the caller as 409, with the same message
+- [x] `OrderControllerTest`: a 409 from marketplace-service (not enough stock) reaches the caller as 409, with the same message
 - [x] Postman: an Orders folder
 
 ## Dashboard (only in the gateway)
@@ -116,14 +116,14 @@ This is the one endpoint marketplace-service doesn't have. It shows the gateway 
   }
   ```
   `lowStockProducts` holds the full product objects that have 5 units or fewer and aren't DISCONTINUED.
-- [ ] `DashboardServiceTest`: with mocked clients, the counts, the status totals and the low-stock list are right
+- [x] `DashboardServiceTest`: with mocked clients, the counts, the status totals and the low-stock list are right
 
 ## Error handling checks
 
-- [ ] Stop marketplace-service. Every endpoint answers 503 with the JSON message, and the gateway keeps running. Start it again, and everything works once it has registered.
-- [ ] Set a wrong `GATEWAY_PASSWORD` in api-gateway's run configuration, and the endpoints answer 502
-- [ ] A 400, a 404 and a 409 from marketplace-service reach Postman unchanged
-- [ ] With React running, a PUT, a PATCH and a DELETE work without CORS errors in the browser console
+- [x] Stop marketplace-service. Every endpoint answers 503 with the JSON message, and the gateway keeps running. Start it again, and everything works once it has registered.
+- [x] Set a wrong `GATEWAY_PASSWORD` in api-gateway's run configuration, and the endpoints answer 502
+- [x] A 400, a 404 and a 409 from marketplace-service reach Postman unchanged
+- [x] With React running, a PUT, a PATCH and a DELETE work without CORS errors in the browser console
 - [ ] Optional: a timeout on the calls (`.timeout(Duration.ofSeconds(5))`), answered with 504 Gateway Timeout
 
 ## Optional: MongoDB
