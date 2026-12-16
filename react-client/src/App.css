@@ -224,6 +224,11 @@ tbody tr:nth-child(even) {
   text-align: right;
 }
 
+/* Place Order: a narrow quantity column, so the product names get the room */
+.quantity-column {
+  width: 110px;
+}
+
 /* Cell with the View, Edit and Delete buttons */
 .actions {
   white-space: nowrap;
