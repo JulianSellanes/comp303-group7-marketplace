@@ -14,26 +14,27 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [eureka-s
 
 ## Shared setup
 
-- [ ] Replace the Vite demo page (logos and counter) in `App.jsx` and `App.css`. `index.html` loads `/vite.svg` as the tab icon, so delete that file only together with that line. Change the `<title>` in `index.html` too.
-- [ ] In `vite.config.js`, add `server: { port: 5173, strictPort: true }`. Without it, Vite quietly moves to port 5174 when 5173 is busy, and api-gateway's CORS setting then blocks every call.
-- [ ] Folders under `src`:
+- [x] Replace the Vite demo page (logos and counter) in `App.jsx` and `App.css`. `index.html` loads `/vite.svg` as the tab icon, so delete that file only together with that line. Change the `<title>` in `index.html` too.
+- [x] In `vite.config.js`, add `server: { port: 5173, strictPort: true }`. Without it, Vite quietly moves to port 5174 when 5173 is busy, and api-gateway's CORS setting then blocks every call.
+- [x] Folders under `src`:
   - `api/`: `client.js`, plus one file per entity
   - `components/`: pieces that several pages use
-  - `pages/`: one folder per entity, plus `Dashboard.jsx`
-- [ ] `api/client.js`:
+  - `pages/`: one folder per entity, plus `Dashboard.jsx` and `NotFound.jsx` (any unknown URL)
+  - `format.js`: prices as $34.50 and dates as 2026-12-08 14:30
+- [x] `api/client.js`:
   - `BASE_URL = "http://localhost:8082/api"`, the only place the address appears
   - A `request(path, options)` helper that sends and reads JSON, and returns `null` for a 204. For any status outside 200–299, it throws an `Error` that carries the server's `message` and its `errors` (one message per field).
   - When `fetch` itself fails because api-gateway isn't running, the helper throws "Cannot reach api-gateway on port 8082."
-- [ ] `App.jsx` has a `<BrowserRouter>` with every route from the entity sections below. To begin with, each route points at an empty page component. After that, the work only touches page files, so nobody has to edit `App.jsx` at the same time.
-- [ ] `components/NavBar.jsx`: links to Dashboard, Sellers, Products, Customers, Place Order and Orders
-- [ ] `components/Message.jsx`: a green success banner or a red error banner. Errors show the server's `message`, and the field messages in `errors` go next to their form fields.
-- [ ] `components/StatusBadge.jsx`: a coloured label for seller, product and order statuses, for example "Out of stock" for `OUT_OF_STOCK`
-- [ ] `pages/Dashboard.jsx` at `/` uses `GET /dashboard`, which only api-gateway has (see the [api-gateway guide](../api-gateway/TODO.md#dashboard-only-in-the-gateway)). It shows:
+- [x] `App.jsx` has a `<BrowserRouter>` with every route from the entity sections below. To begin with, each route points at an empty page component. After that, the work only touches page files, so nobody has to edit `App.jsx` at the same time.
+- [x] `components/NavBar.jsx`: links to Dashboard, Sellers, Products, Customers, Place Order and Orders
+- [x] `components/Message.jsx`: a green success banner or a red error banner. Errors show the server's `message`, and the field messages in `errors` go next to their form fields (`components/FieldError.jsx`).
+- [x] `components/StatusBadge.jsx`: a coloured label for seller, product and order statuses, for example "Out of stock" for `OUT_OF_STOCK`
+- [x] `pages/Dashboard.jsx` at `/` uses `GET /dashboard`, which only api-gateway has (see the [api-gateway guide](../api-gateway/TODO.md#dashboard-only-in-the-gateway)). It shows:
   - the counts
   - orders per status
   - the low-stock products
   - links to each page
-- [ ] Styles in `index.css` and `App.css`: a simple layout, tables or cards for lists, and readable forms
+- [x] Styles in `index.css` and `App.css`: a simple layout, tables or cards for lists, and readable forms
 - [ ] Ask before every delete (`window.confirm`), and show a success message after each save or delete
 
 ## Sellers
@@ -47,10 +48,10 @@ These pages use `GET` and `POST /sellers`, and `GET`, `PUT` and `DELETE /sellers
 | `/sellers/:id` | `pages/sellers/SellerDetails.jsx`: the seller and their products (`GET /products/seller/{id}`) |
 | `/sellers/:id/edit` | `pages/sellers/SellerForm.jsx`, filled in: edit a seller |
 
-- [ ] `api/sellers.js`: `getSellers()`, `getSeller(id)`, `createSeller(seller)`, `updateSeller(id, seller)` and `deleteSeller(id)`
-- [ ] The three page components and their routes
-- [ ] `registrationDate` is set by marketplace-service. Show it on the details page, but leave it out of the form.
-- [ ] Deleting a seller who still has products shows the server's 409 message
+- [x] `api/sellers.js`: `getSellers()`, `getSeller(id)`, `createSeller(seller)`, `updateSeller(id, seller)` and `deleteSeller(id)`
+- [x] The three page components and their routes
+- [x] `registrationDate` is set by marketplace-service. Show it on the details page, but leave it out of the form.
+- [x] Deleting a seller who still has products shows the server's 409 message
 
 ## Products
 
@@ -63,10 +64,10 @@ These pages use `GET` and `POST /products`, `GET`, `PUT` and `DELETE /products/{
 | `/products/:id` | `pages/products/ProductDetails.jsx`: the product, its image if it has one, its seller, and a small form to change the quantity and status |
 | `/products/:id/edit` | `pages/products/ProductForm.jsx`, filled in: edit a product. The drop-down also lists the product's current seller. |
 
-- [ ] `api/products.js`: `getProducts()`, `getProduct(id)`, `getProductsBySeller(sellerId)`, `searchProducts(name, category)`, `createProduct(product)`, `updateProduct(id, product)` and `deleteProduct(id)`
-- [ ] The three page components and their routes
-- [ ] The quantity and status form sends the whole product with `PUT /products/{id}`, then shows the product that comes back. marketplace-service may change the status itself: 0 units makes it OUT_OF_STOCK, and going back above 0 makes it AVAILABLE.
-- [ ] Category drop-downs offer the same list marketplace-service accepts: Electronics, Clothing, Books, Home, Sports, Toys
+- [x] `api/products.js`: `getProducts()`, `getProduct(id)`, `getProductsBySeller(sellerId)`, `searchProducts(name, category)`, `createProduct(product)`, `updateProduct(id, product)` and `deleteProduct(id)`
+- [x] The three page components and their routes
+- [x] The quantity and status form sends the whole product with `PUT /products/{id}`, then shows the product that comes back. marketplace-service may change the status itself: 0 units makes it OUT_OF_STOCK, and going back above 0 makes it AVAILABLE.
+- [x] Category drop-downs offer the same list marketplace-service accepts: Electronics, Clothing, Books, Home, Sports, Toys
 
 ## Customers
 
