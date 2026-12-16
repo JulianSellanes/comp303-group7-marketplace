@@ -1,0 +1,114 @@
+[{
+  "_id": 1,
+  "customerId": 1,
+  "items": [
+    {
+      "productId": 1,
+      "productName": "Wireless Mouse",
+      "unitPrice": 24.99,
+      "quantity": 2,
+      "subtotal": 49.98
+    }
+  ],
+  "totalAmount": 49.98,
+  "orderDate": {
+    "$date": "2026-12-01T13:12:00.000Z"
+  },
+  "shippingAddress": "100 Main St, Toronto",
+  "status": "PLACED",
+  "_class": "com.group7.marketplace.model.CustomerOrder"
+},
+{
+  "_id": 3,
+  "customerId": 3,
+  "items": [
+    {
+      "productId": 5,
+      "productName": "Desk Lamp",
+      "unitPrice": 45,
+      "quantity": 1,
+      "subtotal": 45
+    }
+  ],
+  "totalAmount": 45,
+  "orderDate": {
+    "$date": "2026-12-05T12:40:00.000Z"
+  },
+  "shippingAddress": "8 River Rd, Ottawa",
+  "status": "SHIPPED",
+  "_class": "com.group7.marketplace.model.CustomerOrder"
+},
+{
+  "_id": 4,
+  "customerId": 1,
+  "items": [
+    {
+      "productId": 2,
+      "productName": "USB-C Charger",
+      "unitPrice": 34.5,
+      "quantity": 1,
+      "subtotal": 34.5
+    },
+    {
+      "productId": 8,
+      "productName": "Building Blocks Set",
+      "unitPrice": 39.99,
+      "quantity": 2,
+      "subtotal": 79.98
+    }
+  ],
+  "totalAmount": 114.48,
+  "orderDate": {
+    "$date": "2026-12-07T19:25:00.000Z"
+  },
+  "shippingAddress": "100 Main St, Toronto",
+  "status": "DELIVERED",
+  "_class": "com.group7.marketplace.model.CustomerOrder"
+},
+{
+  "_id": 5,
+  "customerId": 2,
+  "items": [
+    {
+      "productId": 6,
+      "productName": "Rain Jacket",
+      "unitPrice": 89.99,
+      "quantity": 1,
+      "subtotal": 89.99
+    }
+  ],
+  "totalAmount": 89.99,
+  "orderDate": {
+    "$date": "2026-12-09T14:50:00.000Z"
+  },
+  "shippingAddress": "25 Maple Ave, Montreal",
+  "status": "CANCELLED",
+  "_class": "com.group7.marketplace.model.CustomerOrder"
+},
+{
+  "_id": 2,
+  "customerId": 2,
+  "items": [
+    {
+      "productId": 4,
+      "productName": "Wool Sweater",
+      "unitPrice": 59,
+      "quantity": 1,
+      "subtotal": 59
+    },
+    {
+      "productId": 7,
+      "productName": "Yoga Mat",
+      "unitPrice": 29.99,
+      "quantity": 1,
+      "subtotal": 29.99
+    }
+  ],
+  "totalAmount": 88.99,
+  "orderDate": {
+    "$date": "2026-12-03T17:05:00.000Z"
+  },
+  "shippingAddress": "25 Maple Ave, Montreal",
+  "status": "PROCESSING",
+  "_class": "com.group7.marketplace.model.CustomerOrder"
+}]
