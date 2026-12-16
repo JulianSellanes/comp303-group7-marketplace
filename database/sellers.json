@@ -1,0 +1,39 @@
+[{
+  "_id": 1,
+  "sellerName": "Sofia Martin",
+  "businessName": "Maple Tech",
+  "email": "sofia.martin@example.com",
+  "phone": "416-555-0101",
+  "businessAddress": "15 Market St, Toronto",
+  "registrationDate": {
+    "$date": "2026-09-15T03:00:00.000Z"
+  },
+  "status": "ACTIVE",
+  "_class": "com.group7.marketplace.model.Seller"
+},
+{
+  "_id": 3,
+  "sellerName": "Ava Singh",
+  "businessName": "Prairie Books",
+  "email": "ava.singh@example.com",
+  "phone": "403-555-0103",
+  "businessAddress": "310 Prairie Way, Calgary",
+  "registrationDate": {
+    "$date": "2026-08-20T03:00:00.000Z"
+  },
+  "status": "INACTIVE",
+  "_class": "com.group7.marketplace.model.Seller"
+},
+{
+  "_id": 2,
+  "sellerName": "Liam Chen",
+  "businessName": "Northern Threads",
+  "email": "liam.chen@example.com",
+  "phone": "604-555-0102",
+  "businessAddress": "88 Harbour Rd, Vancouver",
+  "registrationDate": {
+    "$date": "2026-10-02T03:00:00.000Z"
+  },
+  "status": "ACTIVE",
+  "_class": "com.group7.marketplace.model.Seller"
+}]

@@ -428,7 +428,7 @@ The easiest Place Orders form:
 - [x] Use made-up data only, such as `@example.com` emails and 555 phone numbers. This repo is public.
 - [x] The seeder saves straight through the repositories and skips the service rules, so keep the sample data consistent by hand
 - [x] Everyone shares one Atlas database, so the seeder only runs once for the whole group. To start over, someone deletes the four collections in Compass, after telling the group.
-- [ ] Before submission, export each collection from MongoDB Compass (Export Data, JSON format) into a `database/` folder at the repo root: `sellers.json`, `products.json`, `customers.json` and `orders.json`. That folder is the "MongoDB Database" deliverable.
+- [x] Before submission, export each collection from MongoDB Compass (Export Data, JSON format) into a `database/` folder at the repo root: `sellers.json`, `products.json`, `customers.json` and `orders.json`. That folder is the "MongoDB Database" deliverable.
 
 ### Testing
 
@@ -444,15 +444,15 @@ The easiest Place Orders form:
 
 ## Before submission
 
-- [ ] Header at the top of every file you wrote: Java classes, templates, `style.css` and `application.properties`.
+- [x] Header at the top of every file you wrote: Java classes, templates, `style.css` and `application.properties`.
   ```java
   /*
    * COMP303-402 Group 7, Final Group Project: Online Marketplace
    * Julian Sellanes (301494667), Josefina Sellanes (301494647),
    * Alice Huynh (301341638), Adrian Myers (301214610)
-   * Submission date: <date>
+   * Submission date: 12/15/2026
    */
   ```
   In templates, write it as `<!-- ... -->` right after `<!DOCTYPE html>`. In `application.properties`, start each line with `#`.
-- [ ] Each method has a short comment saying what it does. Instructions.md says the method names and their comments count. Getters and setters can share one `// Getters and setters` line.
-- [ ] The `database/` export and the Postman collection are up to date
+- [x] Each method has a short comment saying what it does. Instructions.md says the method names and their comments count. Getters and setters can share one `// Getters and setters` line.
+- [x] The `database/` export and the Postman collection are up to date
