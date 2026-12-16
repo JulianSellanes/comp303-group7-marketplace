@@ -35,7 +35,7 @@ Tick a box (`- [x]`) in the same commit as the work. The other guides: [eureka-s
   - the low-stock products
   - links to each page
 - [x] Styles in `index.css` and `App.css`: a simple layout, tables or cards for lists, and readable forms
-- [ ] Ask before every delete (`window.confirm`), and show a success message after each save or delete
+- [x] Ask before every delete (`window.confirm`), and show a success message after each save or delete
 
 ## Sellers
 
@@ -80,9 +80,9 @@ These pages use `GET` and `POST /customers`, and `GET`, `PUT` and `DELETE /custo
 | `/customers/:id` | `pages/customers/CustomerDetails.jsx`: the profile and the customer's order history (`GET /orders/customer/{id}`) |
 | `/customers/:id/edit` | `pages/customers/CustomerForm.jsx`, filled in: edit a profile |
 
-- [ ] `api/customers.js`: `getCustomers()`, `getCustomer(id)`, `createCustomer(customer)`, `updateCustomer(id, customer)` and `deleteCustomer(id)`
-- [ ] The three page components and their routes
-- [ ] Deleting a customer who has orders shows the server's 409 message
+- [x] `api/customers.js`: `getCustomers()`, `getCustomer(id)`, `createCustomer(customer)`, `updateCustomer(id, customer)` and `deleteCustomer(id)`
+- [x] The three page components and their routes
+- [x] Deleting a customer who has orders shows the server's 409 message
 
 ## Orders
 
@@ -94,18 +94,18 @@ These pages use `GET` and `POST /orders`, `GET`, `PUT` and `DELETE /orders/{id}`
 | `/orders/new` | `pages/orders/PlaceOrder.jsx`: place an order |
 | `/orders/:id` | `pages/orders/OrderDetails.jsx`: one order, with its status buttons |
 
-- [ ] `api/orders.js`: `getOrders()`, `getOrder(id)`, `getOrdersByCustomer(customerId)`, `placeOrder(order)`, `updateOrderAddress(id, shippingAddress)`, `updateOrderStatus(id, status)`, `cancelOrder(id)` and `deleteOrder(id)`
-- [ ] `PlaceOrder.jsx`:
+- [x] `api/orders.js`: `getOrders()`, `getOrder(id)`, `getOrdersByCustomer(customerId)`, `placeOrder(order)`, `updateOrderAddress(id, shippingAddress)`, `updateOrderStatus(id, status)`, `cancelOrder(id)` and `deleteOrder(id)`
+- [x] `PlaceOrder.jsx`:
   - Pick a customer. Their shipping address fills in and can be changed.
   - Add product rows. Each row has a product drop-down and a quantity from 1 to that product's `quantityAvailable`. The drop-down lists AVAILABLE products only, and each product can be picked once.
   - A running total updates as the user types: price × quantity for each row, and the sum. The total marketplace-service saves is the official one, shown on the next page.
   - "Place order" sends `POST /orders` and then opens `/orders/{id}` with a success message. A 409, such as not enough stock, shows the server's message and leaves the form as it was.
-- [ ] `OrderDetails.jsx`:
+- [x] `OrderDetails.jsx`:
   - The customer, date, shipping address and status, plus an items table (product, unit price, quantity, subtotal) and the total
   - One button for the next status only (PLACED → PROCESSING → SHIPPED → DELIVERED), which sends `PATCH /orders/{id}/status`
   - A Cancel button while the order is PLACED or PROCESSING. After a confirm, it sends `PATCH /orders/{id}/cancel`.
   - Optional: edit the shipping address (`PUT /orders/{id}`), and delete a CANCELLED or DELIVERED order
-- [ ] `OrderList.jsx`, with the customer filter (`GET /orders/customer/{id}`)
+- [x] `OrderList.jsx`, with the customer filter (`GET /orders/customer/{id}`)
 
 ## Testing
 
@@ -121,7 +121,7 @@ JUnit and Postman don't cover React, so check each page by hand with all three b
 - [ ] With api-gateway stopped, pages show "Cannot reach api-gateway on port 8082." instead of going blank
 - [ ] With marketplace-service stopped, pages show the gateway's 503 message
 - [ ] No errors in the browser console (F12)
-- [ ] `npm run lint` passes
+- [x] `npm run lint` passes
 
 ## Before submission
 

@@ -8,9 +8,14 @@
 import { useEffect } from 'react'
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom'
 import NavBar from './components/NavBar.jsx'
-import ComingSoon from './pages/ComingSoon.jsx'
+import CustomerDetails from './pages/customers/CustomerDetails.jsx'
+import CustomerForm from './pages/customers/CustomerForm.jsx'
+import CustomerList from './pages/customers/CustomerList.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import NotFound from './pages/NotFound.jsx'
+import OrderDetails from './pages/orders/OrderDetails.jsx'
+import OrderList from './pages/orders/OrderList.jsx'
+import PlaceOrder from './pages/orders/PlaceOrder.jsx'
 import ProductDetails from './pages/products/ProductDetails.jsx'
 import ProductForm from './pages/products/ProductForm.jsx'
 import ProductList from './pages/products/ProductList.jsx'
@@ -43,10 +48,13 @@ function Pages() {
       <Route path="/products/:id" element={<ProductDetails />} />
       <Route path="/products/:id/edit" element={<ProductForm />} />
 
-      {/* Part 2's pages */}
-      <Route path="/customers/*" element={<ComingSoon title="Customers" />} />
-      <Route path="/orders/new" element={<ComingSoon title="Place Order" />} />
-      <Route path="/orders/*" element={<ComingSoon title="Orders" />} />
+      <Route path="/customers" element={<CustomerList />} />
+      <Route path="/customers/new" element={<CustomerForm />} />
+      <Route path="/customers/:id" element={<CustomerDetails />} />
+      <Route path="/customers/:id/edit" element={<CustomerForm />} />
+      <Route path="/orders" element={<OrderList />} />
+      <Route path="/orders/new" element={<PlaceOrder />} />
+      <Route path="/orders/:id" element={<OrderDetails />} />
 
       <Route path="*" element={<NotFound />} />
     </Routes>
