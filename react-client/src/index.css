@@ -1,68 +1,250 @@
-:root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
+/*
+ * COMP303-402 Group 7, Final Group Project: Online Marketplace
+ * Julian Sellanes (301494667), Josefina Sellanes (301494647),
+ * Alice Huynh (301341638), Adrian Myers (301214610)
+ * Submission date: 12/15/2026
+ */
 
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+/* Base styles: the same colors as the Thymeleaf pages (Assignment 3's) */
 
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* Page background, font and text color */
+body {
+  margin: 0;
+  background-color: #e9eef5;
+  font-family: Arial, Helvetica, sans-serif;
+  color: #2c3345;
 }
 
 a {
-  font-weight: 500;
-  color: #646cff;
-  text-decoration: inherit;
-}
-a:hover {
-  color: #535bf2;
+  color: #2f5496;
 }
 
-body {
-  margin: 0;
+/* Green box for messages such as "Seller 4 saved." */
+.message {
+  margin: 15px 0 0;
+  padding: 10px 15px;
+  background-color: #e8f6ee;
+  border: 1px solid #2e9e5b;
+  border-radius: 4px;
+  color: #1e6b3c;
+  font-size: 14px;
+}
+
+/* Red box for errors, such as a seller who still has products */
+.error-box {
+  margin: 15px 0 0;
+  padding: 10px 15px;
+  background-color: #fdecea;
+  border: 1px solid #e74c3c;
+  border-radius: 4px;
+  color: #b03a2e;
+  font-size: 14px;
+}
+
+/* "Loading..." while a page waits for api-gateway, and other gray notes */
+.loading,
+.note {
+  margin: 15px 0 0;
+  color: #57647e;
+  font-size: 14px;
+}
+
+/* Forms: two fields side by side */
+.form {
+  margin-top: 20px;
+}
+
+.row {
   display: flex;
-  place-items: center;
-  min-width: 320px;
-  min-height: 100vh;
+  gap: 20px;
 }
 
-h1 {
-  font-size: 3.2em;
-  line-height: 1.1;
+.field {
+  flex: 1;
+  margin-bottom: 16px;
 }
 
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
+/* A field that takes half the width on its own */
+.half {
+  max-width: calc(50% - 10px);
+}
+
+label {
+  display: block;
+  margin: 0 0 6px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.required {
+  color: #e02020;
+}
+
+/* Small gray text under a field */
+.hint {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  color: #57647e;
+}
+
+/* The server's message for a field, under it */
+.field-error {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #b03a2e;
+}
+
+/* Text boxes, number boxes, drop-downs and the description box */
+input[type="text"],
+input[type="email"],
+input[type="number"],
+input[type="url"],
+select,
+textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 9px 10px;
+  border: 1px solid #b8c2d3;
+  border-radius: 4px;
+  background-color: #ffffff;
   font-family: inherit;
-  background-color: #1a1a1a;
-  cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  font-size: 14px;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #00a2e0;
+  outline: 2px solid rgba(0, 162, 224, 0.25);
+}
+
+/* A checkbox with its text on the same line */
+.checkbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-weight: normal;
+}
+
+/* Row of buttons under a form or a details page */
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+/* Buttons, and links that look like buttons */
+.btn {
+  display: inline-block;
+  padding: 10px 18px;
+  border: none;
+  border-radius: 4px;
+  background-color: #00a2e0;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: bold;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background-color: #0088bd;
+}
+
+/* A Save button while the server answers, so a double click doesn't save twice */
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Gray button, such as Edit or Back */
+.btn-secondary {
+  background-color: #8c96a8;
+}
+
+.btn-secondary:hover {
+  background-color: #6f7a8e;
+}
+
+/* Red button for Delete and Cancel */
+.btn-danger {
+  background-color: #b03a2e;
+}
+
+.btn-danger:hover {
+  background-color: #8f2e25;
+}
+
+/* Smaller buttons inside tables and cards */
+.btn-small {
+  padding: 5px 10px;
+  font-size: 13px;
+  font-weight: normal;
+}
+
+/* Small colored labels for the statuses */
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 10px;
+  background-color: #eceff3;
+  color: #57647e;
+  font-size: 12px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+/* Green: active, available and delivered */
+.badge-ACTIVE,
+.badge-AVAILABLE,
+.badge-DELIVERED {
+  background-color: #e8f6ee;
+  color: #1e6b3c;
+}
+
+/* Blue and purple: orders on their way */
+.badge-PLACED {
+  background-color: #e3ecfa;
+  color: #1f3864;
+}
+
+.badge-PROCESSING {
+  background-color: #efe6fa;
+  color: #5b2a86;
+}
+
+.badge-SHIPPED {
+  background-color: #e0f4fb;
+  color: #006b94;
+}
+
+/* Orange: out of stock */
+.badge-OUT_OF_STOCK {
+  background-color: #fdf1e3;
+  color: #9a5200;
+}
+
+/* Red: cancelled. INACTIVE and DISCONTINUED keep the gray of .badge. */
+.badge-CANCELLED {
+  background-color: #fdecea;
+  color: #b03a2e;
+}
+
+/* Small screens: form fields one under the other */
+@media (max-width: 700px) {
+  .row {
+    flex-direction: column;
+    gap: 0;
   }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
+
+  .half {
+    max-width: none;
   }
 }
