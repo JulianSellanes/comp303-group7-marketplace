@@ -18,10 +18,10 @@ Both microservices register with Eureka, and api-gateway finds marketplace-servi
 
 | Member | Owns |
 | --- | --- |
-|Julian Sellanes|  |
-|Josefina Sellanes|  |
-|Alice Huynh|  |
-|Adrian Myers|  |
+| Julian Sellanes | Team lead. marketplace-service: REST API, security, Thymeleaf pages, sample data and OrderServiceTest. |
+| Josefina Sellanes | eureka-server, with its registry test |
+| Alice Huynh | api-gateway: WebClient through Eureka, error handling, the dashboard endpoint |
+| Adrian Myers | react-client: Customers and Orders pages |
 
 ## What you need installed
 
@@ -68,6 +68,16 @@ marketplace-service has three accounts. Their passwords are the three password v
 | `admin` | USER and ADMIN | Every page and every action, plus the REST API, which Postman uses |
 | `user` | USER | The pages, without the admin-only actions such as adding sellers and products |
 | `gateway` | GATEWAY | Only the REST API under `/api`, with HTTP Basic. api-gateway signs in with it. |
+
+### Using your own MongoDB
+
+Anyone without access to our Atlas database can point marketplace-service at their own MongoDB server instead, such as one running on their PC:
+
+1. In marketplace-service's run configuration, set `MONGODB_URI` to that server's connection string, such as `mongodb://localhost:27017`. Use the same value in `MarketplaceServiceApplicationTests`' run configuration if you run it. The database name, `marketplace`, comes from `application.properties`.
+2. Choose any values for `ADMIN_PASSWORD`, `USER_PASSWORD` and `GATEWAY_PASSWORD`, and give api-gateway the same `GATEWAY_PASSWORD`. You sign in to the pages as `admin` or `user` with the password you chose.
+3. Start everything as in [Running everything](#running-everything). On its first start, marketplace-service finds the database empty and saves the sample data by itself. Its console shows "Sample data saved: 3 sellers, 9 products, 4 customers and 5 orders."
+
+The same sample data is in `database/` as JSON, if you'd rather import it with Compass. See [database/README.md](database/README.md).
 
 ## Running everything
 
